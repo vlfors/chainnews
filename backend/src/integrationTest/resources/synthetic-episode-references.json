@@ -1,0 +1,52 @@
+[
+  {
+    "topic": "upgrade",
+    "index": 1,
+    "title": "Rivergate testing moves to Hoodi",
+    "publishedAt": "2026-12-01T15:00:00Z",
+    "publisher": "Network Bulletin",
+    "canonicalUrl": "https://network.example.test/upgrade",
+    "content": "On October 6, the Rivergate network upgrade went live on Sepolia. The Rivergate network upgrade is scheduled to activate on Hoodi on December 15, 2026. Testers must verify the new build before activation.",
+    "contentSha256": "67d83bd935de286b36275e4b6281f21023cc7f68f4744d021b11570bc1547c02"
+  },
+  {
+    "topic": "regulation",
+    "index": 2,
+    "title": "Domestic and foreign custody rules differ",
+    "publishedAt": "2026-12-01T16:00:00Z",
+    "publisher": "Policy Report",
+    "canonicalUrl": "https://policy.example.test/regulation",
+    "content": "A bank needs approval from the central bank to offer domestic custody services. Offering custody abroad requires separate approval.",
+    "contentSha256": "16af2148057bb4d2a8367bbda7d8b9c45c6f684985a939dc5ec494ec0809feae"
+  },
+  {
+    "topic": "market",
+    "index": 3,
+    "title": "Bitcoin recovers after a false alarm",
+    "publishedAt": "2026-12-01T17:00:00Z",
+    "publisher": "Trading Review",
+    "canonicalUrl": "https://trading.example.test/market",
+    "content": "On December 1, Bitcoin rose back above $36,000, reaching about $37,000 by noon. When the exchange withdrew its outage alert, the scare faded.",
+    "contentSha256": "edf8ef534ea8d756fcda3c4fa822789639b13ad57fbbb2df31b6636fbf2b0fd8"
+  },
+  {
+    "topic": "reserves",
+    "index": 4,
+    "title": "Reserve fund keeps its bond portfolio",
+    "publishedAt": "2026-12-01T18:00:00Z",
+    "publisher": "Policy Report",
+    "canonicalUrl": "https://policy.example.test/reserves",
+    "content": "Finance minister Elise Rowan said on Tuesday that the reserve fund would hold only bonds. She confirmed that there are no plans to diversify the fund.",
+    "contentSha256": "f950950269293a84965e88bfa13f16543d8d22909f785c622b6ccf2bd1bc2387"
+  },
+  {
+    "topic": "reserves-second-source",
+    "index": 5,
+    "title": "Minister rules out new reserve assets",
+    "publishedAt": "2026-12-01T19:00:00Z",
+    "publisher": "City Journal",
+    "canonicalUrl": "https://city.example.test/reserves-second-source",
+    "content": "In a Dec. 1 briefing, Elise Rowan has said the national reserve fund will continue to invest exclusively in bonds.",
+    "contentSha256": "ffcf0d5fae9886b6d2152ab12dbd5896f590cf16296cc409985c91f57db9559d"
+  }
+]

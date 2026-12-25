@@ -1,0 +1,40 @@
+{
+  "eventMentions": [
+    {
+      "key": "E1",
+      "type": "FUNDING",
+      "statement": "Northstar invested in Acme",
+      "modality": "OCCURRED",
+      "trigger": {
+        "text": "invested",
+        "segmentId": "P001"
+      },
+      "arguments": [
+        {
+          "role": "INVESTOR",
+          "value": "Northstar",
+          "segmentId": "P001"
+        },
+        {
+          "role": "RECIPIENT",
+          "value": "Acme",
+          "segmentId": "P001"
+        }
+      ],
+      "time": {
+        "expression": null,
+        "start": null,
+        "end": null,
+        "kind": "UNKNOWN",
+        "granularity": "UNKNOWN",
+        "segmentId": null
+      },
+      "evidence": [
+        {
+          "segmentId": "P001"
+        }
+      ]
+    }
+  ],
+  "relationClaims": []
+}

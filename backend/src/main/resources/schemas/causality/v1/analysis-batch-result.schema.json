@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chainnews.dev/schemas/causality/v1/analysis-batch-result.schema.json",
+  "title": "Causal analysis batch result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["groups", "crossGroupObservations"],
+  "properties": {
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/group" }
+    },
+    "crossGroupObservations": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/observation" }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "pattern": "^[a-z][0-9]{1,4}$" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "texts": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/text" } },
+    "refs": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ref" } },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groupRef", "pairs", "comparativeOrder", "competingCauses", "jointInfluenceSets", "uncertainties"],
+      "properties": {
+        "groupRef": { "$ref": "#/$defs/ref" },
+        "pairs": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/pair" } },
+        "comparativeOrder": { "$ref": "#/$defs/refs" },
+        "competingCauses": { "$ref": "#/$defs/refs" },
+        "jointInfluenceSets": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/refs" } },
+        "uncertainties": { "$ref": "#/$defs/texts" }
+      }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateRef", "conclusion", "confidence", "mechanismChain", "supportingEvidence",
+        "counterEvidence", "alternativeCauses", "assumptions", "uncertainties", "rationale"],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "conclusion": { "enum": ["PLAUSIBLE", "INSUFFICIENT_EVIDENCE", "IMPLAUSIBLE"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "mechanismChain": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/step" } },
+        "supportingEvidence": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/evidence" } },
+        "counterEvidence": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/evidence" } },
+        "alternativeCauses": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/alternative" } },
+        "assumptions": { "$ref": "#/$defs/texts" },
+        "uncertainties": { "$ref": "#/$defs/texts" },
+        "rationale": { "$ref": "#/$defs/text" }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "causeRef", "effectRef", "change", "evidenceRefs", "support", "uncertainties"],
+      "properties": {
+        "sequence": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "causeRef": { "type": "string", "pattern": "^(SOURCE|TARGET|m[0-9]{1,2})$" },
+        "effectRef": { "type": "string", "pattern": "^(SOURCE|TARGET|m[0-9]{1,2})$" },
+        "change": { "$ref": "#/$defs/text" },
+        "evidenceRefs": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/ref" } },
+        "support": { "enum": ["SUPPORTED", "PARTIALLY_SUPPORTED", "HYPOTHETICAL"] },
+        "uncertainties": { "$ref": "#/$defs/texts" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidenceRef", "rationale", "strength"],
+      "properties": {
+        "evidenceRef": { "$ref": "#/$defs/ref" },
+        "rationale": { "$ref": "#/$defs/text" },
+        "strength": { "enum": ["WEAK", "MODERATE", "STRONG"] }
+      }
+    },
+    "alternative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "evidenceRefs", "relativePlausibility"],
+      "properties": {
+        "description": { "$ref": "#/$defs/text" },
+        "evidenceRefs": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/ref" } },
+        "relativePlausibility": { "enum": ["LOWER", "COMPARABLE", "HIGHER", "UNKNOWN"] }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "groupRefs", "candidateRefs"],
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "groupRefs": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "$ref": "#/$defs/ref" } },
+        "candidateRefs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  }
+}

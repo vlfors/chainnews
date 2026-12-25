@@ -1,0 +1,21 @@
+spring:
+  ai:
+    ollama:
+      base-url: ${CHAINNEWS_OLLAMA_BASE_URL:http://localhost:11434}
+
+chainnews:
+  ingestion:
+    manual-http-enabled: ${CHAINNEWS_INGESTION_MANUAL_HTTP_ENABLED:true}
+  events:
+    embedding:
+      enabled: ${CHAINNEWS_EVENT_EMBEDDING_ENABLED:false}
+      provider: ollama
+      model: ${CHAINNEWS_EVENT_EMBEDDING_MODEL:nomic-embed-text}
+      model-version: ${CHAINNEWS_EVENT_EMBEDDING_MODEL_VERSION:nomic-embed-text}
+      expected-dimensions: ${CHAINNEWS_EVENT_EMBEDDING_DIMENSIONS:768}
+      timeout: ${CHAINNEWS_EVENT_EMBEDDING_TIMEOUT:30s}
+    extraction:
+      enabled: ${CHAINNEWS_EVENT_EXTRACTION_ENABLED:true}
+      model: ${CHAINNEWS_EVENT_EXTRACTION_MODEL:qwen2.5:7b}
+      timeout: ${CHAINNEWS_EVENT_EXTRACTION_TIMEOUT:60s}
+      retries: ${CHAINNEWS_EVENT_EXTRACTION_RETRIES:2}

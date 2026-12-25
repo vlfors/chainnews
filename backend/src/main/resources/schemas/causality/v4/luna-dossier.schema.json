@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chainnews.dev/schemas/causality/v4/luna-dossier.schema.json",
+  "title": "Luna dossier v4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["direction", "caseEvidenceIds", "backgroundEvidenceIds", "rationale"],
+  "properties": {
+    "direction": {"enum": ["FORWARD", "REVERSE", "COMMON_CAUSE", "UNRESOLVED"]},
+    "caseEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 24},
+    "backgroundEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 24},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 400}
+  }
+}

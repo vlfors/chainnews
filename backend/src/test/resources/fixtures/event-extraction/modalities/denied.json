@@ -1,0 +1,29 @@
+{
+  "eventMentions": [
+    {
+      "key": "E1",
+      "type": "ACQUISITION",
+      "statement": "Acme denied acquiring Beta",
+      "modality": "DENIED",
+      "trigger": {
+        "text": "acquiring",
+        "segmentId": "P001"
+      },
+      "arguments": [],
+      "time": {
+        "expression": null,
+        "start": null,
+        "end": null,
+        "kind": "UNKNOWN",
+        "granularity": "UNKNOWN",
+        "segmentId": null
+      },
+      "evidence": [
+        {
+          "segmentId": "P001"
+        }
+      ]
+    }
+  ],
+  "relationClaims": []
+}

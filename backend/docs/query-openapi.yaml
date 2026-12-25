@@ -1,0 +1,1050 @@
+openapi: 3.1.1
+info:
+  title: ChainNews Query API
+  version: 1.0.0-draft
+  description: |
+    Once enabled, the public Events and Chains endpoints allow anonymous access
+    to data from PostgreSQL.
+    The public HTTPS proxy allows only GET and HEAD on the four Events and Chains
+    endpoints. Path IDs must be UUIDs.
+    The proxy returns 404 for all other paths and methods.
+
+    The Admin section covers manual operations in local and internal environments.
+    The prod and production profiles do not register these endpoints.
+
+    Default per-client limits are 120 requests per minute overall, 30 for event
+    searches, and 60 shared by the chain catalog and event membership searches.
+    Burst limits are 20, 5, and 10 respectively. HEAD and conditional requests count toward these limits.
+
+    List endpoints use signed cursors that expire 15 minutes after the first page.
+    Each page reflects the current publication status.
+    Unknown or duplicate query parameters return 400.
+servers:
+  - url: /
+security: []
+tags:
+  - name: Events
+    description: Search for canonical events.
+  - name: Chains
+    description: Browse chains, retrieve the current version of a chain, and find chains containing an event.
+  - name: Admin
+    description: Manual operations outside production. Each operation has its own feature flag.
+paths:
+  /api/v1/events:
+    parameters:
+      - $ref: '#/components/parameters/SearchQuery'
+      - $ref: '#/components/parameters/EventTypeFilter'
+      - $ref: '#/components/parameters/LifecycleFilter'
+      - $ref: '#/components/parameters/EntityFilter'
+      - $ref: '#/components/parameters/From'
+      - $ref: '#/components/parameters/To'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+    get:
+      tags: [Events]
+      operationId: searchEvents
+      summary: Search for events
+      description: |
+        Search permitted type labels, entity names and aliases, and headlines from
+        approved sources for matching terms. Omit q to browse the catalog.
+        Results are sorted by createdAt DESC, eventId DESC.
+
+        The time filter matches events that overlap the interval [from, to).
+        Supply both bounds together, with from < to and a maximum span of 366 days.
+        Events with unknown times appear only when no date filter is set.
+      responses:
+        '200':
+          description: A page of events. The items array is empty if there are no matches.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventPage' }
+              examples:
+                matches: { $ref: '#/components/examples/EventMatches' }
+                empty: { $ref: '#/components/examples/EmptyPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    head:
+      tags: [Events]
+      operationId: headEvents
+      summary: Get event search headers
+      description: Uses the same parameters and checks as GET. Returns headers only.
+      responses:
+        '200': { $ref: '#/components/responses/HeadPage' }
+        '400': { $ref: '#/components/responses/HeadBadRequest' }
+        '429': { $ref: '#/components/responses/HeadRateLimited' }
+        '503': { $ref: '#/components/responses/HeadUnavailable' }
+  /api/v1/chains:
+    parameters:
+      - $ref: '#/components/parameters/SourceEventFilter'
+      - $ref: '#/components/parameters/TargetEventFilter'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+    get:
+      tags: [Chains]
+      operationId: listChains
+      summary: List published chains
+      description: |
+        Returns the current published versions of stored chains with evidence
+        supporting each step. Results are sorted by firstPublishedAt DESC, chainId DESC.
+      responses:
+        '200':
+          description: A page of chains. The items array is empty if there are no matches.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChainPage' }
+              examples:
+                matches: { $ref: '#/components/examples/ChainMatches' }
+                empty: { $ref: '#/components/examples/EmptyPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    head:
+      tags: [Chains]
+      operationId: headChains
+      summary: Get chain catalog headers
+      description: Uses the same parameters and checks as GET. Returns headers only.
+      responses:
+        '200': { $ref: '#/components/responses/HeadPage' }
+        '400': { $ref: '#/components/responses/HeadBadRequest' }
+        '429': { $ref: '#/components/responses/HeadRateLimited' }
+        '503': { $ref: '#/components/responses/HeadUnavailable' }
+  /api/v1/chains/{chainId}:
+    parameters:
+      - $ref: '#/components/parameters/ChainId'
+      - $ref: '#/components/parameters/IfNoneMatch'
+    get:
+      tags: [Chains]
+      operationId: getChain
+      summary: Get the published version of a chain
+      description: |
+        Before evaluating If-None-Match, the server verifies that the chain,
+        every step, and every event are still eligible for publication. It returns
+        404 if the chain was revoked and 503 if it cannot verify eligibility.
+      responses:
+        '200':
+          description: The current published chain with its steps in order from start to finish.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/Revalidate' }
+            ETag: { $ref: '#/components/headers/ChainETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChainDetail' }
+              examples:
+                chain: { $ref: '#/components/examples/ChainDetail' }
+        '304': { $ref: '#/components/responses/ChainNotModified' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/ChainNotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    head:
+      tags: [Chains]
+      operationId: headChain
+      summary: Get headers for a published chain
+      description: Performs the same publication and If-None-Match checks as GET. Returns headers only.
+      responses:
+        '200': { $ref: '#/components/responses/HeadChain' }
+        '304': { $ref: '#/components/responses/ChainNotModified' }
+        '400': { $ref: '#/components/responses/HeadBadRequest' }
+        '404': { $ref: '#/components/responses/HeadNotFound' }
+        '429': { $ref: '#/components/responses/HeadRateLimited' }
+        '503': { $ref: '#/components/responses/HeadUnavailable' }
+  /api/v1/events/{eventId}/chains:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+      - $ref: '#/components/parameters/ParticipationFilter'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+    get:
+      tags: [Chains]
+      operationId: listEventChains
+      summary: Find chains containing an event
+      description: |
+        Omit role to include all positions, including intermediate events.
+        Results are sorted by firstPublishedAt DESC, chainId DESC. If the event is
+        public but no chains match, the server returns an empty page.
+      responses:
+        '200':
+          description: A page of chains with the position and role of the event in each chain.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventChainPage' }
+              examples:
+                intermediate: { $ref: '#/components/examples/EventChainMatches' }
+                empty: { $ref: '#/components/examples/EmptyPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/EventNotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    head:
+      tags: [Chains]
+      operationId: headEventChains
+      summary: Get headers for a search by event membership
+      description: Uses the same parameters and checks as GET. Returns headers only.
+      responses:
+        '200': { $ref: '#/components/responses/HeadPage' }
+        '400': { $ref: '#/components/responses/HeadBadRequest' }
+        '404': { $ref: '#/components/responses/HeadNotFound' }
+        '429': { $ref: '#/components/responses/HeadRateLimited' }
+        '503': { $ref: '#/components/responses/HeadUnavailable' }
+  /api/v1/ingestion/{sourceCode}:
+    servers:
+      - url: http://localhost:8080
+        description: Local environment
+    post:
+      tags: [Admin]
+      operationId: fetchNewsManually
+      summary: Fetch news manually
+      description: |
+        Requires CHAINNEWS_INGESTION_MANUAL_HTTP_ENABLED=true and an approved source.
+        The scheduling flag applies only to automatic runs.
+      parameters:
+        - name: sourceCode
+          in: path
+          required: true
+          schema: { type: string, minLength: 1 }
+          example: google-news
+        - name: query
+          in: query
+          required: true
+          schema: { type: string, minLength: 1 }
+          example: bitcoin
+        - name: language
+          in: query
+          schema: { type: string, minLength: 1, default: en }
+        - name: country
+          in: query
+          schema: { type: string, minLength: 1, default: US }
+      responses:
+        '200':
+          description: The run completed. Counts include duplicates and individual article processing errors.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManualNewsFetchResult' }
+        '400':
+          description: A required parameter is missing or a value is invalid.
+        '404':
+          description: The source is unknown or the manual HTTP endpoint is disabled.
+        '409':
+          description: The source is disabled, unavailable, or already processing a run.
+        '502':
+          description: The news provider returned an error.
+  /api/v1/articles:
+    servers:
+      - url: http://localhost:8080
+        description: Local environment
+    post:
+      tags: [Admin]
+      operationId: ingestArticleManually
+      summary: Submit an article manually
+      description: |
+        Requires CHAINNEWS_INGESTION_MANUAL_HTTP_ENABLED=true. Supply the IDs of
+        an existing source and ingestion run.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ManualArticleRequest' }
+      responses:
+        '200':
+          description: The article was already stored. The outcome is DUPLICATE.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManualArticleResult' }
+        '201':
+          description: The server saved the new article. The outcome is STORED.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManualArticleResult' }
+        '400':
+          description: Invalid article fields.
+        '404': { $ref: '#/components/responses/AdminRouteDisabled' }
+  /api/v1/admin/paid-runs:
+    servers:
+      - url: http://localhost:8080
+        description: Local environment
+    post:
+      tags: [Admin]
+      operationId: startPaidRunManually
+      summary: Start a paid run
+      description: |
+        Requires CHAINNEWS_PAID_BUDGET_ENABLED=true,
+        CHAINNEWS_PAID_BUDGET_ADMIN_ENABLED=true, and the BUDGET_OPERATOR role.
+        The application configuration sets the run limits.
+      security:
+        - operatorBasic: []
+      parameters:
+        - name: label
+          in: query
+          description: Run label. If blank, the server generates a label using the current time.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Snapshot of the run status and limits.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaidRunSnapshot' }
+        '400': { $ref: '#/components/responses/AdminBadRequest' }
+        '401': { $ref: '#/components/responses/AdminUnauthorized' }
+        '403': { $ref: '#/components/responses/AdminForbidden' }
+        '404': { $ref: '#/components/responses/AdminRouteDisabled' }
+  /api/v1/admin/events/reextraction:
+    servers:
+      - url: http://localhost:8080
+        description: Local environment
+    post:
+      tags: [Admin]
+      operationId: queueArticleReextraction
+      summary: Queue articles for re-extraction
+      description: |
+        Requires CHAINNEWS_EVENT_EXTRACTION_ENABLED=true,
+        CHAINNEWS_EVENT_REEXTRACTION_ADMIN_ENABLED=true, and the EXTRACTION_OPERATOR role.
+      security:
+        - operatorBasic: []
+      parameters:
+        - $ref: '#/components/parameters/ReextractionMaxArticles'
+        - $ref: '#/components/parameters/ReextractionBudgetUsd'
+      responses:
+        '200': { $ref: '#/components/responses/AdminReextractionQueued' }
+        '400': { $ref: '#/components/responses/AdminBadRequest' }
+        '401': { $ref: '#/components/responses/AdminUnauthorized' }
+        '403': { $ref: '#/components/responses/AdminForbidden' }
+        '404': { $ref: '#/components/responses/AdminRouteDisabled' }
+        '409': { $ref: '#/components/responses/AdminReextractionRefused' }
+  /api/v1/admin/events/reextraction/propositions:
+    servers:
+      - url: http://localhost:8080
+        description: Local environment
+    post:
+      tags: [Admin]
+      operationId: queuePropositionReextraction
+      summary: Queue propositions for re-extraction
+      description: |
+        Requires CHAINNEWS_EVENT_EXTRACTION_ENABLED=true,
+        CHAINNEWS_EVENT_REEXTRACTION_ADMIN_ENABLED=true,
+        CHAINNEWS_EVENT_PROPOSITIONS_V2_ENABLED=true, and the EXTRACTION_OPERATOR role.
+      security:
+        - operatorBasic: []
+      parameters:
+        - $ref: '#/components/parameters/ReextractionMaxArticles'
+        - $ref: '#/components/parameters/ReextractionBudgetUsd'
+      responses:
+        '200': { $ref: '#/components/responses/AdminReextractionQueued' }
+        '400': { $ref: '#/components/responses/AdminBadRequest' }
+        '401': { $ref: '#/components/responses/AdminUnauthorized' }
+        '403': { $ref: '#/components/responses/AdminForbidden' }
+        '404': { $ref: '#/components/responses/AdminRouteDisabled' }
+        '409': { $ref: '#/components/responses/AdminReextractionRefused' }
+  /api/v1/admin/outbox-events/{eventId}/requeue:
+    servers:
+      - url: http://localhost:8080
+        description: Local environment
+    post:
+      tags: [Admin]
+      operationId: requeueDeadOutboxEvent
+      summary: Requeue an outbox event
+      description: Requires CHAINNEWS_OUTBOX_REQUEUE_ENABLED=true and the OUTBOX_OPERATOR role.
+      security:
+        - operatorBasic: []
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          description: Outbox event ID.
+          schema: { $ref: '#/components/schemas/Uuid' }
+      responses:
+        '202':
+          description: The server requeued the event. The result is REQUEUED.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OutboxRequeueResult' }
+        '400':
+          description: Invalid outbox event ID.
+        '401': { $ref: '#/components/responses/AdminUnauthorized' }
+        '403': { $ref: '#/components/responses/AdminForbidden' }
+        '404':
+          description: The endpoint is disabled or the event does not exist. A missing event returns NOT_FOUND in the result field.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OutboxRequeueResult' }
+        '409':
+          description: The event is outside the DEAD state. The result is NOT_DEAD.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OutboxRequeueResult' }
+components:
+  securitySchemes:
+    operatorBasic:
+      type: http
+      scheme: basic
+      description: HTTP Basic authentication for an internal operator with the role required by the operation.
+  parameters:
+    SearchQuery:
+      name: q
+      in: query
+      description: |
+        Plain text. After normalization, the query must contain 2–128 characters
+        and 1–8 terms. All terms must match. An empty value returns 400.
+      schema: { type: string, minLength: 2, maxLength: 128 }
+      example: bitcoin
+    EventTypeFilter:
+      name: type
+      in: query
+      description: Canonical event type.
+      schema: { $ref: '#/components/schemas/EventType' }
+    LifecycleFilter:
+      name: lifecycleStatus
+      in: query
+      description: Event lifecycle stage.
+      schema: { $ref: '#/components/schemas/EventLifecycleStatus' }
+    EntityFilter:
+      name: entityId
+      in: query
+      description: Public entity ID.
+      schema: { $ref: '#/components/schemas/Uuid' }
+    From:
+      name: from
+      in: query
+      description: Inclusive lower time bound in UTC. Supply together with to.
+      schema: { $ref: '#/components/schemas/UtcInstant' }
+      example: '2026-11-01T00:00:00Z'
+    To:
+      name: to
+      in: query
+      description: Exclusive upper time bound in UTC. Supply together with from.
+      schema: { $ref: '#/components/schemas/UtcInstant' }
+      example: '2026-12-01T00:00:00Z'
+    Limit:
+      name: limit
+      in: query
+      description: Maximum number of items per page.
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    Cursor:
+      name: cursor
+      in: query
+      description: |
+        The nextCursor from the previous response. Use the same endpoint,
+        filters, and limit as the first request. An expired or invalid token returns 400.
+      schema: { $ref: '#/components/schemas/Cursor' }
+    ChainId:
+      name: chainId
+      in: path
+      required: true
+      description: Stable chain ID. The topology may change in a new version.
+      schema: { $ref: '#/components/schemas/Uuid' }
+      example: 'c4a56089-c286-4e27-b0b6-e18336f38f6a'
+    EventId:
+      name: eventId
+      in: path
+      required: true
+      description: Public event ID.
+      schema: { $ref: '#/components/schemas/Uuid' }
+      example: '79f900c9-cc5d-4e1a-926b-3fd7c55adf5d'
+    SourceEventFilter:
+      name: sourceEventId
+      in: query
+      description: Source event ID.
+      schema: { $ref: '#/components/schemas/Uuid' }
+    TargetEventFilter:
+      name: targetEventId
+      in: query
+      description: Target event ID.
+      schema: { $ref: '#/components/schemas/Uuid' }
+    ParticipationFilter:
+      name: role
+      in: query
+      description: Filter by a single role. Includes all roles by default.
+      schema: { $ref: '#/components/schemas/ParticipationRole' }
+      example: INTERMEDIATE
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      description: An ETag, a list of ETags, or * in HTTP syntax. Uses weak comparison.
+      schema: { type: string }
+      example: 'W/"chain-v3-4df2"'
+    ReextractionMaxArticles:
+      name: maxArticles
+      in: query
+      required: true
+      description: Maximum number of articles per request, subject to the configured limit.
+      schema: { type: integer, format: int32, minimum: 1 }
+    ReextractionBudgetUsd:
+      name: budgetUsd
+      in: query
+      required: true
+      description: Request budget in US dollars.
+      schema: { type: number, exclusiveMinimum: 0 }
+  headers:
+    CorrelationId:
+      required: true
+      description: Request ID generated by the server.
+      schema: { $ref: '#/components/schemas/Uuid' }
+    NoStore:
+      required: true
+      description: HTTP caches must not store the response.
+      schema: { type: string, const: no-store }
+    Revalidate:
+      required: true
+      description: A private HTTP cache must revalidate the response before each reuse.
+      schema: { type: string, const: 'private, no-cache' }
+    ChainETag:
+      required: true
+      description: Weak validator for the current chain version and representation format.
+      schema: { type: string }
+      example: 'W/"chain-v3-4df2"'
+    RetryAfter:
+      required: true
+      description: Delay in seconds before retrying.
+      schema: { type: integer, minimum: 1 }
+      example: 2
+  responses:
+    ChainNotModified:
+      description: The chain is still public and the current ETag matches. No response body.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/Revalidate' }
+        ETag: { $ref: '#/components/headers/ChainETag' }
+    BadRequest:
+      description: Invalid query parameters (INVALID_REQUEST) or cursor (INVALID_CURSOR).
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            invalidRequest:
+              value: { type: 'about:blank', title: Bad Request, status: 400, code: INVALID_REQUEST }
+            invalidCursor:
+              value: { type: 'about:blank', title: Bad Request, status: 400, code: INVALID_CURSOR }
+    EventNotFound:
+      description: The public event does not exist (EVENT_NOT_FOUND).
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Not Found, status: 404, code: EVENT_NOT_FOUND }
+    ChainNotFound:
+      description: No public version of the chain is available (CHAIN_NOT_FOUND).
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Not Found, status: 404, code: CHAIN_NOT_FOUND }
+    RateLimited:
+      description: The client exceeded its rate limit (RATE_LIMIT_EXCEEDED).
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Too Many Requests, status: 429, code: RATE_LIMIT_EXCEEDED }
+    Unavailable:
+      description: The read budget is exhausted (SERVICE_OVERLOADED) or reads are unavailable (UPSTREAM_READ_UNAVAILABLE).
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            overloaded:
+              value: { type: 'about:blank', title: Service Unavailable, status: 503, code: SERVICE_OVERLOADED }
+            upstreamUnavailable:
+              value: { type: 'about:blank', title: Service Unavailable, status: 503, code: UPSTREAM_READ_UNAVAILABLE }
+    HeadPage:
+      description: The list is available. No response body.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+    HeadChain:
+      description: The chain is public. No response body.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/Revalidate' }
+        ETag: { $ref: '#/components/headers/ChainETag' }
+    HeadBadRequest:
+      description: Invalid query parameters or cursor. No response body.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+    HeadNotFound:
+      description: The requested public resource does not exist. No response body.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+    HeadRateLimited:
+      description: The client exceeded its rate limit. No response body.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+    HeadUnavailable:
+      description: The read budget is exhausted or reads are unavailable. No response body.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+    AdminUnauthorized:
+      description: Operator authentication is required.
+    AdminForbidden:
+      description: The account lacks the required operator role.
+    AdminRouteDisabled:
+      description: The manual endpoint is disabled.
+    AdminBadRequest:
+      description: Invalid parameters for the manual operation.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AdminOperationError' }
+    AdminReextractionQueued:
+      description: Summary of queued and remaining articles.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ReextractionResult' }
+    AdminReextractionRefused:
+      description: The current extraction configuration does not support this operation.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AdminOperationError' }
+  schemas:
+    Uuid:
+      type: string
+      format: uuid
+    ManualNewsFetchResult:
+      type: object
+      required: [discovered, stored, duplicates, failed]
+      properties:
+        discovered: { type: integer, format: int32, minimum: 0 }
+        stored: { type: integer, format: int32, minimum: 0 }
+        duplicates: { type: integer, format: int32, minimum: 0 }
+        failed: { type: integer, format: int32, minimum: 0 }
+    ManualArticleRequest:
+      type: object
+      required: [sourceId, ingestionRunId, correlationId, originalUrl, canonicalUrl, title, publisher, publishedAt, content, language]
+      properties:
+        sourceId: { $ref: '#/components/schemas/Uuid' }
+        ingestionRunId: { $ref: '#/components/schemas/Uuid' }
+        correlationId: { $ref: '#/components/schemas/Uuid' }
+        providerExternalId: { type: [string, 'null'], minLength: 1, maxLength: 512 }
+        originalUrl:
+          type: string
+          format: uri
+          description: Absolute HTTP or HTTPS URL of the article.
+        canonicalUrl:
+          type: string
+          format: uri
+          description: Absolute HTTP or HTTPS URL used for deduplication.
+        title: { type: string, minLength: 1 }
+        publisher: { type: string, minLength: 1 }
+        publishedAt: { type: string, format: date-time }
+        content: { type: string, minLength: 1 }
+        language: { type: string, minLength: 1, maxLength: 16 }
+    ManualArticleResult:
+      type: object
+      required: [outcome, correlationId]
+      properties:
+        outcome: { type: string, enum: [STORED, DUPLICATE] }
+        correlationId: { $ref: '#/components/schemas/Uuid' }
+    ReextractionResult:
+      type: object
+      required: [extractionFingerprintId, queued, remaining, estimatedCostUsd, costPerArticleUsd, stoppedBy]
+      properties:
+        extractionFingerprintId: { $ref: '#/components/schemas/Uuid' }
+        queued: { type: integer, format: int32, minimum: 0 }
+        remaining: { type: integer, format: int32, minimum: 0 }
+        estimatedCostUsd: { type: number, minimum: 0 }
+        costPerArticleUsd: { type: number, minimum: 0 }
+        stoppedBy: { type: string, enum: [NONE, BUDGET, ARTICLE_LIMIT] }
+    OutboxRequeueResult:
+      type: object
+      required: [eventId, result]
+      properties:
+        eventId: { $ref: '#/components/schemas/Uuid' }
+        result: { type: string, enum: [REQUEUED, NOT_FOUND, NOT_DEAD] }
+    PaidRunSnapshot:
+      type: object
+      required: [runId, label, status, startedAt, deadlineAt, maxArticles, articles, maxCalls, admittedCalls, settledCalls, maxInputTokens, maxOutputTokens, maxConcurrency, reservedInputTokens, reservedOutputTokens, settledInputTokens, settledOutputTokens, inflightCalls, globalDailyEnabled, stages, prices]
+      properties:
+        runId: { $ref: '#/components/schemas/Uuid' }
+        label: { type: string }
+        status: { type: string }
+        startedAt: { $ref: '#/components/schemas/UtcInstant' }
+        deadlineAt: { $ref: '#/components/schemas/UtcInstant' }
+        stoppedAt:
+          oneOf:
+            - $ref: '#/components/schemas/UtcInstant'
+            - type: 'null'
+        stoppedBy: { type: [string, 'null'] }
+        maxArticles: { type: integer, format: int64 }
+        articles: { type: integer, format: int64 }
+        maxCalls: { type: integer, format: int64 }
+        admittedCalls: { type: integer, format: int64 }
+        settledCalls: { type: integer, format: int64 }
+        maxInputTokens: { type: integer, format: int64 }
+        maxOutputTokens: { type: integer, format: int64 }
+        maxConcurrency: { type: integer, format: int64 }
+        reservedInputTokens: { type: integer, format: int64 }
+        reservedOutputTokens: { type: integer, format: int64 }
+        settledInputTokens: { type: integer, format: int64 }
+        settledOutputTokens: { type: integer, format: int64 }
+        inflightCalls: { type: integer, format: int64 }
+        maxUsd: { type: [number, 'null'] }
+        usdSafetyReserve: { type: [number, 'null'] }
+        reservedUsd: { type: [number, 'null'] }
+        settledUsd: { type: [number, 'null'] }
+        providerUsd: { type: [number, 'null'] }
+        reconciliationDifferenceUsd: { type: [number, 'null'] }
+        reconciliationDifferencePercent: { type: [number, 'null'] }
+        costStatus: { type: [string, 'null'] }
+        stopReason: { type: [string, 'null'] }
+        globalDailyEnabled: { type: boolean }
+        stages:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/PaidRunStageUsage' }
+        prices:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/PaidRunPrice' }
+    PaidRunStageUsage:
+      type: object
+      properties:
+        maxCalls: { type: integer, format: int64 }
+        maxInputTokens: { type: integer, format: int64 }
+        maxOutputTokens: { type: integer, format: int64 }
+        maxConcurrency: { type: integer, format: int64 }
+        maxOutputTokensPerCall: { type: integer, format: int32 }
+        admittedCalls: { type: integer, format: int64 }
+        settledCalls: { type: integer, format: int64 }
+        reservedInputTokens: { type: integer, format: int64 }
+        reservedOutputTokens: { type: integer, format: int64 }
+        settledInputTokens: { type: integer, format: int64 }
+        settledOutputTokens: { type: integer, format: int64 }
+        inflightCalls: { type: integer, format: int64 }
+        reservedUsd: { type: [number, 'null'] }
+        settledUsd: { type: [number, 'null'] }
+    PaidRunPrice:
+      type: object
+      properties:
+        currency: { type: string }
+        source: { type: string }
+        observedAt: { $ref: '#/components/schemas/UtcInstant' }
+        inputPerMillion: { type: [number, 'null'] }
+        outputPerMillion: { type: [number, 'null'] }
+        cachedInputPerMillion: { type: [number, 'null'] }
+    AdminOperationError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    UtcInstant:
+      type: string
+      format: date-time
+      pattern: '(Z|\+00:00)$'
+    Cursor:
+      type: string
+      minLength: 1
+      maxLength: 512
+      pattern: '^[!-~]+$'
+      description: Opaque ASCII token.
+    Page:
+      type: object
+      required: [nextCursor, hasMore, meta]
+      properties:
+        nextCursor:
+          description: Token for the next page, or null at the end of the list.
+          anyOf:
+            - $ref: '#/components/schemas/Cursor'
+            - type: 'null'
+        hasMore:
+          type: boolean
+          description: True when nextCursor is present and non-null.
+        meta:
+          type: object
+          description: List metadata. This version returns an empty object.
+          maxProperties: 0
+    EventPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 50
+              items: { $ref: '#/components/schemas/EventSummary' }
+    EventSummary:
+      type: object
+      required: [eventId, type, lifecycleStatus, occurredAt, primaryEntities]
+      properties:
+        eventId: { $ref: '#/components/schemas/Uuid' }
+        type:
+          description: Canonical type, or null if the type has yet to be assigned.
+          anyOf:
+            - $ref: '#/components/schemas/EventType'
+            - type: 'null'
+        lifecycleStatus: { $ref: '#/components/schemas/EventLifecycleStatus' }
+        occurredAt:
+          description: Event time, or null if unknown.
+          anyOf:
+            - $ref: '#/components/schemas/EventTime'
+            - type: 'null'
+        displayLabel:
+          type: string
+          description: Display label built from public fields when available.
+        primaryEntities:
+          type: array
+          items: { $ref: '#/components/schemas/EntitySummary' }
+    EventType:
+      type: string
+      enum:
+        - ACQUISITION
+        - MERGER
+        - FUNDING
+        - PARTNERSHIP
+        - CONTRACT_AWARD
+        - FINANCIAL_RESULTS
+        - SECURITIES_OFFERING
+        - CAPITAL_DISTRIBUTION
+        - CREDIT_RATING_CHANGE
+        - MARKET_MOVEMENT
+        - BANKRUPTCY
+        - LEADERSHIP_CHANGE
+        - WORKFORCE_RESTRUCTURING
+        - FACILITY_OPENING
+        - FACILITY_EXPANSION
+        - FACILITY_CLOSURE
+        - TECHNOLOGY_RELEASE
+        - TECHNOLOGY_UPDATE
+        - TECHNOLOGY_DEPRECATION
+        - TECHNOLOGY_ADOPTION
+        - TECHNOLOGY_INTEGRATION
+        - RESEARCH_RESULT
+        - SERVICE_OUTAGE
+        - CYBER_ATTACK
+        - DATA_BREACH
+        - VULNERABILITY_DISCLOSURE
+        - SECURITY_REMEDIATION
+        - LAW_POLICY_CHANGE
+        - REGULATORY_PROPOSAL
+        - REGULATORY_DECISION
+        - REGULATORY_INVESTIGATION
+        - REGULATORY_ENFORCEMENT
+        - LEGAL_PROCEEDING
+        - NATURAL_DISASTER
+        - EXTREME_WEATHER
+        - ACCIDENT
+        - INFRASTRUCTURE_FAILURE
+        - FIRE
+        - EXPLOSION
+        - HAZARDOUS_MATERIAL_RELEASE
+        - EVACUATION
+        - PUBLIC_HEALTH_EMERGENCY
+        - PUBLIC_STATEMENT
+        - ANALYST_ACTION
+        - ELECTION_RESULT
+        - FUND_FLOW
+        - PRODUCTION_CHANGE
+    EventLifecycleStatus:
+      type: string
+      enum: [PLANNED, ONGOING, OCCURRED]
+    EventTime:
+      type: object
+      required: [from, to, precision]
+      properties:
+        from:
+          description: Start of the interval, inclusive.
+          $ref: '#/components/schemas/UtcInstant'
+        to:
+          description: End of the interval, exclusive.
+          $ref: '#/components/schemas/UtcInstant'
+        precision:
+          type: string
+          enum: [INSTANT, DAY, MONTH, YEAR]
+    EntitySummary:
+      type: object
+      required: [entityId, displayName]
+      properties:
+        entityId: { $ref: '#/components/schemas/Uuid' }
+        displayName: { type: string }
+    ChainPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 50
+              items: { $ref: '#/components/schemas/ChainSummary' }
+    EventChainPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 50
+              items: { $ref: '#/components/schemas/EventChainItem' }
+    ChainSummary:
+      type: object
+      required: [chainId, chainVersion, firstPublishedAt, sourceEventId, targetEventId, stepCount, confirmation]
+      properties:
+        chainId: { $ref: '#/components/schemas/Uuid' }
+        chainVersion: { type: integer, format: int64, minimum: 1 }
+        firstPublishedAt:
+          description: Time of first publication. This value persists across versions.
+          $ref: '#/components/schemas/UtcInstant'
+        sourceEventId: { $ref: '#/components/schemas/Uuid' }
+        targetEventId: { $ref: '#/components/schemas/Uuid' }
+        stepCount: { type: integer, minimum: 2, maximum: 4 }
+        confirmation:
+          type: string
+          const: SUPPORTED_BY_EVIDENCE
+          description: Current evidence supports each step under the ChainNews publication policy.
+    ChainDetail:
+      allOf:
+        - $ref: '#/components/schemas/ChainSummary'
+        - type: object
+          required: [steps]
+          properties:
+            steps:
+              type: array
+              minItems: 2
+              maxItems: 4
+              description: |
+                Steps from sourceEventId to targetEventId. The number of steps equals
+                stepCount. Each step ends where the next begins, and each event
+                appears only once in the path.
+              items: { $ref: '#/components/schemas/ChainStep' }
+    ChainStep:
+      type: object
+      required: [position, fromEventId, toEventId]
+      properties:
+        position:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: Step number, starting at 1.
+        fromEventId: { $ref: '#/components/schemas/Uuid' }
+        toEventId: { $ref: '#/components/schemas/Uuid' }
+    EventChainItem:
+      allOf:
+        - $ref: '#/components/schemas/ChainSummary'
+        - type: object
+          required: [participation]
+          properties:
+            participation: { $ref: '#/components/schemas/Participation' }
+    Participation:
+      type: object
+      required: [role, position]
+      properties:
+        role: { $ref: '#/components/schemas/ParticipationRole' }
+        position:
+          type: integer
+          minimum: 0
+          maximum: 4
+          description: |
+            Zero-based event position. SOURCE is 0, TARGET is stepCount,
+            and INTERMEDIATE ranges from 1 to stepCount - 1.
+    ParticipationRole:
+      type: string
+      enum: [SOURCE, INTERMEDIATE, TARGET]
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer, enum: [400, 404, 429, 503] }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+        code:
+          type: string
+          enum:
+            - INVALID_REQUEST
+            - INVALID_CURSOR
+            - EVENT_NOT_FOUND
+            - CHAIN_NOT_FOUND
+            - RATE_LIMIT_EXCEEDED
+            - SERVICE_OVERLOADED
+            - UPSTREAM_READ_UNAVAILABLE
+  examples:
+    EmptyPage:
+      summary: No public matches
+      value: { items: [], nextCursor: null, hasMore: false, meta: {} }
+    EventMatches:
+      summary: Event with day-level precision
+      value:
+        items:
+          - eventId: '79f900c9-cc5d-4e1a-926b-3fd7c55adf5d'
+            type: FUND_FLOW
+            lifecycleStatus: OCCURRED
+            occurredAt: { from: '2026-11-14T00:00:00Z', to: '2026-11-15T00:00:00Z', precision: DAY }
+            displayLabel: Flows into Bitcoin funds
+            primaryEntities:
+              - entityId: '52374797-85e9-4ad8-9531-66c208db9273'
+                displayName: Bitcoin
+        nextCursor: null
+        hasMore: false
+        meta: {}
+    ChainMatches:
+      summary: Published two-step chain
+      value:
+        items:
+          - chainId: 'c4a56089-c286-4e27-b0b6-e18336f38f6a'
+            chainVersion: 3
+            firstPublishedAt: '2026-11-17T08:45:00Z'
+            sourceEventId: '4f1d76f2-6d2e-45b1-9324-313681cac2b2'
+            targetEventId: '0fb32a22-c01d-4302-b5b0-b082eff5880d'
+            stepCount: 2
+            confirmation: SUPPORTED_BY_EVIDENCE
+        nextCursor: null
+        hasMore: false
+        meta: {}
+    ChainDetail:
+      summary: Ordered steps of a chain
+      value:
+        chainId: 'c4a56089-c286-4e27-b0b6-e18336f38f6a'
+        chainVersion: 3
+        firstPublishedAt: '2026-11-17T08:45:00Z'
+        sourceEventId: '4f1d76f2-6d2e-45b1-9324-313681cac2b2'
+        targetEventId: '0fb32a22-c01d-4302-b5b0-b082eff5880d'
+        stepCount: 2
+        confirmation: SUPPORTED_BY_EVIDENCE
+        steps:
+          - position: 1
+            fromEventId: '4f1d76f2-6d2e-45b1-9324-313681cac2b2'
+            toEventId: '79f900c9-cc5d-4e1a-926b-3fd7c55adf5d'
+          - position: 2
+            fromEventId: '79f900c9-cc5d-4e1a-926b-3fd7c55adf5d'
+            toEventId: '0fb32a22-c01d-4302-b5b0-b082eff5880d'
+    EventChainMatches:
+      summary: Event in an intermediate position
+      value:
+        items:
+          - chainId: 'c4a56089-c286-4e27-b0b6-e18336f38f6a'
+            chainVersion: 3
+            firstPublishedAt: '2026-11-17T08:45:00Z'
+            sourceEventId: '4f1d76f2-6d2e-45b1-9324-313681cac2b2'
+            targetEventId: '0fb32a22-c01d-4302-b5b0-b082eff5880d'
+            stepCount: 2
+            confirmation: SUPPORTED_BY_EVIDENCE
+            participation: { role: INTERMEDIATE, position: 1 }
+        nextCursor: null
+        hasMore: false
+        meta: {}

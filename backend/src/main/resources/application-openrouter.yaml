@@ -1,0 +1,38 @@
+chainnews:
+  openrouter:
+    base-url: ${CHAINNEWS_OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
+    api-key: ${CHAINNEWS_OPENROUTER_API_KEY:}
+  causality:
+    # Persist the physical transport beside each Luna attempt for provider/model cost attribution.
+    provider: openrouter
+    # Alpha role collapse: the workflows remain independent, but every physical model call uses Luna.
+    standard-model-route: ${CHAINNEWS_CAUSALITY_STANDARD_MODEL:openai/gpt-5.6-luna}
+    premium-model-route: ${CHAINNEWS_CAUSALITY_PREMIUM_MODEL:openai/gpt-5.6-luna}
+    terra-model-route: ${CHAINNEWS_CAUSALITY_TERRA_MODEL:openai/gpt-5.6-luna}
+    sol-model-route: ${CHAINNEWS_CAUSALITY_SOL_MODEL:openai/gpt-5.6-luna}
+    # Terra only: transient/quota failover Groq -> Cloudflare -> OpenRouter.
+    terra-routing:
+      # Disabled during alpha because Luna is currently verified only on the OpenRouter route.
+      enabled: ${CHAINNEWS_TERRA_FAILOVER_ENABLED:false}
+      timeout: ${CHAINNEWS_TERRA_PROVIDER_TIMEOUT:60s}
+      groq-base-url: ${CHAINNEWS_GROQ_BASE_URL:https://api.groq.com/openai/v1}
+      groq-api-key: ${CHAINNEWS_GROQ_API_KEY:}
+      groq-model: ${CHAINNEWS_TERRA_GROQ_MODEL:qwen/qwen3.8-27b}
+      cloudflare-base-url: ${CHAINNEWS_CF_BASE_URL:https://api.cloudflare.com/client/v4/accounts}
+      cloudflare-account-id: ${CHAINNEWS_CF_ACCOUNT_ID:}
+      cloudflare-api-token: ${CHAINNEWS_CF_API_TOKEN:}
+      cloudflare-model: ${CHAINNEWS_TERRA_CF_MODEL:@cf/qwen/qwen3.8-27b}
+      openrouter-model: ${CHAINNEWS_TERRA_OPENROUTER_MODEL:openai/gpt-5.6-luna}
+  events:
+    embedding:
+      enabled: ${CHAINNEWS_EVENT_EMBEDDING_ENABLED:false}
+      provider: openrouter
+      model: ${CHAINNEWS_EVENT_EMBEDDING_MODEL:}
+      model-version: ${CHAINNEWS_EVENT_EMBEDDING_MODEL_VERSION:}
+      expected-dimensions: ${CHAINNEWS_EVENT_EMBEDDING_DIMENSIONS:}
+      timeout: ${CHAINNEWS_EVENT_EMBEDDING_TIMEOUT:30s}
+    extraction:
+      enabled: ${CHAINNEWS_EVENT_EXTRACTION_ENABLED:true}
+      model: ${CHAINNEWS_EVENT_EXTRACTION_MODEL:openai/gpt-5.6-luna}
+      timeout: ${CHAINNEWS_EVENT_EXTRACTION_TIMEOUT:60s}
+      retries: ${CHAINNEWS_EVENT_EXTRACTION_RETRIES:2}

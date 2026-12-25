@@ -1,0 +1,40 @@
+{
+  "eventMentions": [
+    {
+      "key": "E1",
+      "type": "SERVICE_OUTAGE",
+      "statement": "Acme Cloud was unavailable",
+      "modality": "OCCURRED",
+      "trigger": {
+        "text": "unavailable",
+        "segmentId": "P001"
+      },
+      "arguments": [
+        {
+          "role": "OPERATOR",
+          "value": "Acme",
+          "segmentId": "P001"
+        },
+        {
+          "role": "SERVICE",
+          "value": "Acme Cloud",
+          "segmentId": "P001"
+        }
+      ],
+      "time": {
+        "expression": null,
+        "start": null,
+        "end": null,
+        "kind": "UNKNOWN",
+        "granularity": "UNKNOWN",
+        "segmentId": null
+      },
+      "evidence": [
+        {
+          "segmentId": "P001"
+        }
+      ]
+    }
+  ],
+  "relationClaims": []
+}

@@ -1,0 +1,40 @@
+{
+  "eventMentions": [
+    {
+      "key": "E1",
+      "type": "FIRE",
+      "statement": "A fire damaged the Acme factory in Berlin",
+      "modality": "OCCURRED",
+      "trigger": {
+        "text": "fire",
+        "segmentId": "P001"
+      },
+      "arguments": [
+        {
+          "role": "FACILITY",
+          "value": "Acme factory",
+          "segmentId": "P001"
+        },
+        {
+          "role": "LOCATION",
+          "value": "Berlin",
+          "segmentId": "P001"
+        }
+      ],
+      "time": {
+        "expression": null,
+        "start": null,
+        "end": null,
+        "kind": "UNKNOWN",
+        "granularity": "UNKNOWN",
+        "segmentId": null
+      },
+      "evidence": [
+        {
+          "segmentId": "P001"
+        }
+      ]
+    }
+  ],
+  "relationClaims": []
+}

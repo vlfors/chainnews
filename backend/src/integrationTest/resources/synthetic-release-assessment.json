@@ -1,0 +1,194 @@
+{
+  "hypothesis": {
+    "hypothesisId": "44a4421b-2abe-5a47-8586-4ec27dd64d79",
+    "hypothesisVersion": 4,
+    "source": {
+      "contractVersion": 1,
+      "endpointId": "db5cee91-09b0-5479-a28c-3d9712307632",
+      "kind": "EVENT",
+      "mentionIds": [
+        "db5cee91-09b0-5479-a28c-3d9712307632"
+      ],
+      "eventId": "938d0497-5554-5e65-8d65-8a6614fe91b9",
+      "sourceRevision": 1,
+      "sourceContentFingerprint": "e456bdbb63fe0d00f3d10bc72955e4e279c94a158f52a3fd924e36cccf35b9f8",
+      "bindingMeaningFingerprint": "4c3a648606c7a632b023688c1f6e90667b855a6e16f23966059dc4c9caa23112",
+      "rawPredicate": "published a report",
+      "statement": "Example Software published an uptime report for its latest release.",
+      "modality": "OCCURRED",
+      "participants": [
+        {
+          "rawRole": "DEVELOPER",
+          "literal": "Example Software",
+          "resolvedEntityId": "c9fb7044-22df-50c2-8c35-1bfe13d3df06",
+          "resolutionState": "PROVISIONAL",
+          "semanticFingerprint": "6c20da8c481cc9c26cbfab10159522ee10f33c08220355f68492bcae3c13c439"
+        },
+        {
+          "rawRole": "PRODUCT",
+          "literal": "latest release",
+          "resolvedEntityId": "d5e971b3-806c-542b-bd6f-a71b66049d01",
+          "resolutionState": "PROVISIONAL",
+          "semanticFingerprint": "4f7d302d56116e2d96782ef97c5ce1db6df70e73199ba65b5927c2b34b2728ea"
+        }
+      ],
+      "time": {
+        "expression": "Monday",
+        "start": null,
+        "endExclusive": null,
+        "granularity": "DAY",
+        "semanticFingerprint": "e1b042d7c6afa0eaa99c75f4a79c073e143ec89dcf615d5b1db5d6926b76c6ec"
+      },
+      "evidence": [
+        {
+          "articleId": "c86816dd-5b53-566a-b257-0e535fba8c20",
+          "segmentId": "mention:db5cee91-09b0-5479-a28c-3d9712307632:0:0:78",
+          "quote": "On Monday, Example Software published an uptime report for its latest release.",
+          "provenanceFingerprint": "f1aac43d495610c54f21eb044d4de31e89d1733ad45352f6cf59d5ac0f01fcfd"
+        }
+      ],
+      "materialVersions": [
+        {
+          "name": "mention:db5cee91-09b0-5479-a28c-3d9712307632",
+          "version": 1,
+          "fingerprint": "cde4d50045eb4f0bc1e25d8a284b28805c3d6efba72421ded8b2d59b42d75425"
+        },
+        {
+          "name": "normalization:db5cee91-09b0-5479-a28c-3d9712307632",
+          "version": 1,
+          "fingerprint": "6cf5da7628b8b3caa5a89e5398452971c48cc5347e665f931c2a0b90f3637511"
+        }
+      ],
+      "materialFingerprint": "9e9820c8f4855f9a489f03233b5de46a55ccd93a1e6ff7314eae3065a8155292"
+    },
+    "target": {
+      "contractVersion": 1,
+      "endpointId": "6db6da93-7756-58c0-a82c-cab7734bb6e0",
+      "kind": "EVENT",
+      "mentionIds": [
+        "6db6da93-7756-58c0-a82c-cab7734bb6e0"
+      ],
+      "eventId": "7518cfa4-3291-5ca9-9c59-e49edfec76f1",
+      "sourceRevision": 1,
+      "sourceContentFingerprint": "8ace3e471d93f9795d621f18f8d99ea74e4f2152f893a66159a08fda1ce41085",
+      "bindingMeaningFingerprint": "99fa0a316bfe74df3f7de1f87a032eadf0038b389e7a364add00bfa63c652cca",
+      "rawPredicate": "eased concerns",
+      "statement": "Customers felt less concerned about the reliability of the release.",
+      "modality": "OCCURRED",
+      "participants": [
+        {
+          "rawRole": "ORGANIZATION",
+          "literal": "Example Software",
+          "resolvedEntityId": "c9fb7044-22df-50c2-8c35-1bfe13d3df06",
+          "resolutionState": "PROVISIONAL",
+          "semanticFingerprint": "1d8b4f1d6cd3cab83421dc1c602c5446cc63c99841eef7f4c39fb1040a88a20a"
+        },
+        {
+          "rawRole": "AFFECTED_PARTY",
+          "literal": "customers",
+          "resolvedEntityId": "b4cf9a1c-22c1-5159-b7f4-528358242573",
+          "resolutionState": "PROVISIONAL",
+          "semanticFingerprint": "f81aa977350e3d00ba9d2262608957217a346fa6b489fcb4978288dff946723d"
+        }
+      ],
+      "time": {
+        "expression": null,
+        "start": null,
+        "endExclusive": null,
+        "granularity": "UNKNOWN",
+        "semanticFingerprint": "c220d3f76a77280f1307cd8a464880a7aae8c2ef6897ac71f91cb64f4beaa106"
+      },
+      "evidence": [
+        {
+          "articleId": "c86816dd-5b53-566a-b257-0e535fba8c20",
+          "segmentId": "mention:6db6da93-7756-58c0-a82c-cab7734bb6e0:0:79:176",
+          "quote": "Customers said the uptime report helped ease their concerns about the reliability of the release.",
+          "provenanceFingerprint": "d3c6c0c11242d1a98c1d4c762af9a09cfa05fa21f95bb9d916455c9bc170a664"
+        }
+      ],
+      "materialVersions": [
+        {
+          "name": "mention:6db6da93-7756-58c0-a82c-cab7734bb6e0",
+          "version": 1,
+          "fingerprint": "631a61c7ab502e2ba02d03ffc1be68a1bb450f3e56806e7b373f9a846ec9f139"
+        },
+        {
+          "name": "normalization:6db6da93-7756-58c0-a82c-cab7734bb6e0",
+          "version": 1,
+          "fingerprint": "96aa454244946264561a37d390f6b3743e65ba17c5c55c5f0a7908f8ff7a7bf3"
+        }
+      ],
+      "materialFingerprint": "24913549600deee2c97c6bc5c3a758e5ec19955e27e9e9bafd39a735f357b986"
+    },
+    "proposition": {
+      "contractVersion": 1,
+      "operator": "CONTRIBUTES_TO",
+      "polarity": "POSITIVE",
+      "modality": "OCCURRED",
+      "conditions": [],
+      "content": "Customers said the uptime report helped ease their concerns about the reliability of the release.",
+      "materialFingerprint": "75f00a3301b40b3044b62e7e187573b6b18a28be7a4fe16973042c794444d240"
+    },
+    "initialOrigin": "EXPLICIT_PROPOSITION",
+    "discoveryChannels": [
+      "EXPLICIT_PROPOSITION"
+    ],
+    "sourceClaimIds": [
+      "81d1d2ef-dbd7-5ff9-a368-01a7f04e7db5"
+    ],
+    "materialFingerprint": "39bb8bf46e6683b5ac7413d73a6475c4e3bbc68c5ab35a9afcd9f5ffb81cd7cd"
+  },
+  "assessment": {
+    "recommendedRelationType": "CONTRIBUTES_TO",
+    "conclusion": "SUPPORTED",
+    "reasonCodes": [
+      "MECHANISM_GROUNDED"
+    ],
+    "confidence": 0.88,
+    "mechanismChain": [
+      {
+        "sequence": 1,
+        "causeRef": "SOURCE",
+        "effectRef": "TARGET",
+        "change": "The uptime figures reassured customers about the reliability of the release.",
+        "evidenceIds": [
+          "75f00a3301b40b3044b62e7e187573b6b18a28be7a4fe16973042c794444d240"
+        ],
+        "support": "SUPPORTED",
+        "uncertainties": [
+          "The customers did not quantify the change in their confidence."
+        ]
+      }
+    ],
+    "evidenceLinks": [
+      {
+        "evidenceId": "75f00a3301b40b3044b62e7e187573b6b18a28be7a4fe16973042c794444d240",
+        "evidenceRole": "EXPLICIT_CAUSAL_CLAIM",
+        "position": "SUPPORTS",
+        "targetKind": "MECHANISM_STEP",
+        "targetRef": "s1",
+        "assertionMode": "EXPLICIT",
+        "strength": "STRONG",
+        "rationale": "Customers explicitly credited the uptime report with easing their concerns."
+      }
+    ],
+    "alternativeCauses": [
+      {
+        "description": "Customers may also have seen fewer outages in their own deployments.",
+        "evidenceIds": [],
+        "relativePlausibility": "UNKNOWN"
+      }
+    ],
+    "assumptions": [
+      "The customers referred to the report that Example Software published on Monday."
+    ],
+    "uncertaintyCodes": [
+      "COARSE_TIME",
+      "NO_COUNTER_EVIDENCE_PROVIDED"
+    ],
+    "uncertainties": [
+      "The exact time of the customer feedback is unknown."
+    ],
+    "rationale": "Customers identified the report as a factor in their improved confidence. Other factors may have contributed."
+  }
+}

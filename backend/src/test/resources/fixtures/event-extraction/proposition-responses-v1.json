@@ -1,0 +1,112 @@
+{
+  "version": "proposition-responses-v1",
+  "cases": [
+    {
+      "segment": "Brent crude rose after Saudi Arabia cut crude production, traders said.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "PRODUCTION_CHANGE", "statement": "Saudi Arabia cut crude production", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]},
+          {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "Brent crude rose", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "ATTRIBUTED", "attributedTo": "traders", "authorPresentsAsExplanation": true, "hedged": false, "negated": false, "cue": "after", "evidence": [{"segmentId": "P001", "quote": "Brent crude rose after Saudi Arabia cut crude production"}]}
+        ]
+      }
+    },
+    {
+      "segment": "NVIDIA shares fell after the new export rules, the company said.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "LAW_POLICY_CHANGE", "statement": "the new export rules", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]},
+          {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "NVIDIA shares fell", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "ATTRIBUTED", "attributedTo": "the company", "authorPresentsAsExplanation": true, "hedged": false, "negated": false, "cue": "after", "evidence": [{"segmentId": "P001", "quote": "NVIDIA shares fell after the new export rules"}]}
+        ]
+      }
+    },
+    {
+      "segment": "Shares of bitcoin miners fell. Investors priced in slower demand after the tighter chip export rules.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "LAW_POLICY_CHANGE", "statement": "tighter chip export rules", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]},
+          {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "Shares of bitcoin miners fell", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "AUTHOR", "authorPresentsAsExplanation": true, "hedged": false, "negated": false, "evidence": [{"segmentId": "P001", "quote": "Investors priced in slower demand after the tighter chip export rules"}]}
+        ]
+      }
+    },
+    {
+      "segment": "The missing barrels tightened the winter market, and that shortage is the mechanism of the rise, traders said.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "PRODUCTION_CHANGE", "statement": "The missing barrels", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]},
+          {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "the rise", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "ATTRIBUTED", "attributedTo": "traders", "authorPresentsAsExplanation": true, "hedged": false, "negated": false, "mechanism": "that shortage", "evidence": [{"segmentId": "P001", "quote": "that shortage is the mechanism of the rise"}]}
+        ]
+      }
+    },
+    {
+      "segment": "The quote was printed after the opening bell. The note states the order only.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "FACILITY_OPENING", "statement": "the opening bell", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]},
+          {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "The quote was printed", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "AUTHOR", "authorPresentsAsExplanation": false, "hedged": false, "negated": false, "cue": "after", "evidence": [{"segmentId": "P001", "quote": "The quote was printed after the opening bell"}]}
+        ]
+      }
+    },
+    {
+      "segment": "The port closure did not cause the move, the desk said.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "FACILITY_CLOSURE", "statement": "The port closure", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]},
+          {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "the move", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E1", "effectKey": "E2", "polarity": "DENIES", "attribution": "ATTRIBUTED", "attributedTo": "the desk", "authorPresentsAsExplanation": true, "hedged": false, "negated": true, "evidence": [{"segmentId": "P001", "quote": "did not cause the move"}]}
+        ]
+      }
+    },
+    {
+      "segment": "The closure might have contributed, one trader said.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "FACILITY_CLOSURE", "statement": "The closure", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]},
+          {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "contributed", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "ATTRIBUTED", "attributedTo": "one trader", "authorPresentsAsExplanation": true, "hedged": true, "negated": false, "evidence": [{"segmentId": "P001", "quote": "might have contributed"}]}
+        ]
+      }
+    },
+    {
+      "segment": "A port strike lifted wheat and corn together. The note does not say wheat moved corn.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "MARKET_MOVEMENT", "statement": "lifted wheat", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]},
+          {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "lifted corn", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "AUTHOR", "authorPresentsAsExplanation": false, "hedged": false, "negated": false, "evidence": [{"segmentId": "P001", "quote": "A port strike lifted wheat and corn together"}]}
+        ]
+      }
+    },
+    {
+      "segment": "Oil prices jumped.",
+      "response": {
+        "eventMentions": [
+          {"key": "E1", "type": "MARKET_MOVEMENT", "statement": "Oil prices jumped", "modality": "OCCURRED", "arguments": [], "time": {"expression": null, "kind": "UNKNOWN", "granularity": "UNKNOWN", "start": null, "end": null, "segmentId": null}, "evidence": [{"segmentId": "P001"}]}
+        ],
+        "relationClaims": [
+          {"causeKey": "E9", "effectKey": "E1", "polarity": "SUPPORTS", "attribution": "AUTHOR", "authorPresentsAsExplanation": true, "hedged": false, "negated": false, "evidence": [{"segmentId": "P001", "quote": "Oil prices jumped"}]}
+        ]
+      }
+    }
+  ]
+}

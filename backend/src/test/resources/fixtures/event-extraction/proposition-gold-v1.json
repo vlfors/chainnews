@@ -1,0 +1,135 @@
+{
+  "version": "proposition-gold-v1",
+  "cases": [
+    {
+      "id": "X01",
+      "segment": "Brent crude rose after Saudi Arabia cut crude production, traders said.",
+      "mentions": [
+        {"key": "E1", "type": "PRODUCTION_CHANGE", "statement": "Saudi Arabia cut crude production"},
+        {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "Brent crude rose"}
+      ],
+      "claim": {
+        "causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "ATTRIBUTED",
+        "attributedTo": "traders", "hedged": false, "negated": false, "cue": "after",
+        "quote": "Brent crude rose after Saudi Arabia cut crude production"
+      },
+      "expectedPositive": true
+    },
+    {
+      "id": "X04",
+      "segment": "NVIDIA shares fell after the new export rules, the company said.",
+      "mentions": [
+        {"key": "E1", "type": "LAW_POLICY_CHANGE", "statement": "the new export rules"},
+        {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "NVIDIA shares fell"}
+      ],
+      "claim": {
+        "causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "ATTRIBUTED",
+        "attributedTo": "the company", "hedged": false, "negated": false, "cue": "after",
+        "quote": "NVIDIA shares fell after the new export rules"
+      },
+      "expectedPositive": true
+    },
+    {
+      "id": "X05",
+      "segment": "Shares of bitcoin miners fell. Investors priced in slower demand after the tighter chip export rules.",
+      "mentions": [
+        {"key": "E1", "type": "LAW_POLICY_CHANGE", "statement": "tighter chip export rules"},
+        {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "Shares of bitcoin miners fell"}
+      ],
+      "claim": {
+        "causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "AUTHOR",
+        "hedged": false, "negated": false,
+        "quote": "Investors priced in slower demand after the tighter chip export rules"
+      },
+      "expectedPositive": true
+    },
+    {
+      "id": "F12",
+      "segment": "The missing barrels tightened the winter market, and that shortage is the mechanism of the rise, traders said.",
+      "mentions": [
+        {"key": "E1", "type": "PRODUCTION_CHANGE", "statement": "The missing barrels"},
+        {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "the rise"}
+      ],
+      "claim": {
+        "causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "ATTRIBUTED",
+        "attributedTo": "traders", "hedged": false, "negated": false,
+        "mechanism": "that shortage",
+        "quote": "that shortage is the mechanism of the rise"
+      },
+      "expectedPositive": true
+    },
+    {
+      "id": "CHRONOLOGY",
+      "segment": "The quote was printed after the opening bell. The note states the order only.",
+      "mentions": [
+        {"key": "E1", "type": "FACILITY_OPENING", "statement": "the opening bell"},
+        {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "The quote was printed"}
+      ],
+      "claim": {
+        "causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "AUTHOR",
+        "authorPresentsAsExplanation": false, "hedged": false, "negated": false, "cue": "after",
+        "quote": "The quote was printed after the opening bell"
+      },
+      "expectedPositive": false,
+      "rejection": "NOT_AN_EXPLANATION"
+    },
+    {
+      "id": "DENIAL",
+      "segment": "The port closure did not cause the move, the desk said.",
+      "mentions": [
+        {"key": "E1", "type": "FACILITY_CLOSURE", "statement": "The port closure"},
+        {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "the move"}
+      ],
+      "claim": {
+        "causeKey": "E1", "effectKey": "E2", "polarity": "DENIES", "attribution": "ATTRIBUTED",
+        "attributedTo": "the desk", "hedged": false, "negated": true,
+        "quote": "did not cause the move"
+      },
+      "expectedPositive": false,
+      "expectedDenial": true
+    },
+    {
+      "id": "HEDGING",
+      "segment": "The closure might have contributed, one trader said.",
+      "mentions": [
+        {"key": "E1", "type": "FACILITY_CLOSURE", "statement": "The closure"},
+        {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "contributed"}
+      ],
+      "claim": {
+        "causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "ATTRIBUTED",
+        "attributedTo": "one trader", "hedged": true, "negated": false,
+        "quote": "might have contributed"
+      },
+      "expectedPositive": true,
+      "expectedHedged": true
+    },
+    {
+      "id": "COMMON_CAUSE",
+      "segment": "A port strike lifted wheat and corn together. The note does not say wheat moved corn.",
+      "mentions": [
+        {"key": "E1", "type": "MARKET_MOVEMENT", "statement": "lifted wheat"},
+        {"key": "E2", "type": "MARKET_MOVEMENT", "statement": "lifted corn"}
+      ],
+      "claim": {
+        "causeKey": "E1", "effectKey": "E2", "polarity": "SUPPORTS", "attribution": "AUTHOR",
+        "authorPresentsAsExplanation": false, "hedged": false, "negated": false,
+        "quote": "A port strike lifted wheat and corn together"
+      },
+      "expectedPositive": false,
+      "rejection": "NOT_AN_EXPLANATION"
+    },
+    {
+      "id": "MISSING_MENTION",
+      "segment": "Oil prices jumped.",
+      "mentions": [
+        {"key": "E1", "type": "MARKET_MOVEMENT", "statement": "Oil prices jumped"}
+      ],
+      "claim": {
+        "causeKey": "E9", "effectKey": "E1", "polarity": "SUPPORTS", "attribution": "AUTHOR",
+        "hedged": false, "negated": false, "quote": "Oil prices jumped"
+      },
+      "expectedPositive": false,
+      "rejection": "UNKNOWN_MENTION_KEY"
+    }
+  ]
+}

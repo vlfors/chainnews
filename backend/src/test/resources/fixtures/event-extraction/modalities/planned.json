@@ -1,0 +1,29 @@
+{
+  "eventMentions": [
+    {
+      "key": "E1",
+      "type": "FACILITY_CLOSURE",
+      "statement": "Acme plans to close its factory next year",
+      "modality": "PLANNED",
+      "trigger": {
+        "text": "close",
+        "segmentId": "P001"
+      },
+      "arguments": [],
+      "time": {
+        "expression": "next year",
+        "start": "2027",
+        "end": null,
+        "kind": "APPROXIMATE",
+        "granularity": "YEAR",
+        "segmentId": "P001"
+      },
+      "evidence": [
+        {
+          "segmentId": "P001"
+        }
+      ]
+    }
+  ],
+  "relationClaims": []
+}

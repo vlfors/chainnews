@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chainnews.dev/schemas/event-extraction/v5/response.schema.json",
+  "title": "Event extraction response v5",
+  "description": "Source-bound event mention drafts with mention keys, plus semantic relation propositions. A proposition says whether the author or an attributed source presents one mention as an explanation of another. Cue words are optional audit fields and are not classified here. Proposition fields are validated per item by the application so that one invalid proposition never rejects the mentions.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "segmentId": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "evidenceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "segmentId": {
+          "$ref": "#/$defs/segmentId"
+        }
+      },
+      "required": [
+        "segmentId"
+      ]
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "segmentId": {
+          "$ref": "#/$defs/segmentId"
+        }
+      },
+      "required": [
+        "text",
+        "segmentId"
+      ]
+    },
+    "argument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "BUYER",
+            "SELLER",
+            "TARGET",
+            "ORGANIZATION",
+            "INVESTOR",
+            "RECIPIENT",
+            "COMPANY",
+            "ISSUER",
+            "ASSET",
+            "AWARDER",
+            "CONTRACTOR",
+            "RATING_AGENCY",
+            "RATED_ENTITY",
+            "EXECUTIVE",
+            "WORKFORCE",
+            "AUTHORITY",
+            "SUBJECT",
+            "OPERATOR",
+            "FACILITY",
+            "LOCATION",
+            "DEVELOPER",
+            "PRODUCT",
+            "SERVICE",
+            "ADOPTER",
+            "RESEARCHER",
+            "ATTACKER",
+            "PLAINTIFF",
+            "DEFENDANT",
+            "AFFECTED_PARTY",
+            "VEHICLE"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "segmentId": {
+          "$ref": "#/$defs/segmentId"
+        }
+      },
+      "required": [
+        "role",
+        "value",
+        "segmentId"
+      ]
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "EXACT",
+            "APPROXIMATE",
+            "INTERVAL",
+            "UNKNOWN"
+          ]
+        },
+        "granularity": {
+          "type": "string",
+          "enum": [
+            "INSTANT",
+            "DAY",
+            "MONTH",
+            "YEAR",
+            "UNKNOWN"
+          ]
+        },
+        "segmentId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/segmentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expression",
+        "kind",
+        "granularity",
+        "start",
+        "end",
+        "segmentId"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expression": {
+                "type": "null"
+              },
+              "granularity": {
+                "const": "UNKNOWN"
+              },
+              "start": {
+                "type": "null"
+              },
+              "end": {
+                "type": "null"
+              },
+              "segmentId": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "expression": {
+                "type": "string",
+                "minLength": 1
+              },
+              "segmentId": {
+                "$ref": "#/$defs/segmentId"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "EXACT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "granularity": {
+                "enum": [
+                  "INSTANT",
+                  "DAY",
+                  "MONTH",
+                  "YEAR"
+                ]
+              },
+              "start": {
+                "type": "string",
+                "minLength": 1
+              },
+              "end": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "INTERVAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "granularity": {
+                "enum": [
+                  "INSTANT",
+                  "DAY",
+                  "MONTH",
+                  "YEAR"
+                ]
+              },
+              "start": {
+                "type": "string",
+                "minLength": 1
+              },
+              "end": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "APPROXIMATE"
+              },
+              "granularity": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "start": {
+                "type": "null"
+              },
+              "end": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "eventMentions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ACQUISITION",
+              "MERGER",
+              "FUNDING",
+              "PARTNERSHIP",
+              "CONTRACT_AWARD",
+              "FINANCIAL_RESULTS",
+              "SECURITIES_OFFERING",
+              "CAPITAL_DISTRIBUTION",
+              "CREDIT_RATING_CHANGE",
+              "MARKET_MOVEMENT",
+              "BANKRUPTCY",
+              "LEADERSHIP_CHANGE",
+              "WORKFORCE_RESTRUCTURING",
+              "FACILITY_OPENING",
+              "FACILITY_EXPANSION",
+              "FACILITY_CLOSURE",
+              "TECHNOLOGY_RELEASE",
+              "TECHNOLOGY_UPDATE",
+              "TECHNOLOGY_DEPRECATION",
+              "TECHNOLOGY_ADOPTION",
+              "TECHNOLOGY_INTEGRATION",
+              "RESEARCH_RESULT",
+              "SERVICE_OUTAGE",
+              "CYBER_ATTACK",
+              "DATA_BREACH",
+              "VULNERABILITY_DISCLOSURE",
+              "SECURITY_REMEDIATION",
+              "LAW_POLICY_CHANGE",
+              "REGULATORY_PROPOSAL",
+              "REGULATORY_DECISION",
+              "REGULATORY_INVESTIGATION",
+              "REGULATORY_ENFORCEMENT",
+              "LEGAL_PROCEEDING",
+              "NATURAL_DISASTER",
+              "EXTREME_WEATHER",
+              "ACCIDENT",
+              "INFRASTRUCTURE_FAILURE",
+              "FIRE",
+              "EXPLOSION",
+              "HAZARDOUS_MATERIAL_RELEASE",
+              "EVACUATION",
+              "PUBLIC_HEALTH_EMERGENCY",
+              "PUBLIC_STATEMENT",
+              "ANALYST_ACTION",
+              "ELECTION_RESULT",
+              "FUND_FLOW",
+              "PRODUCTION_CHANGE"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "OCCURRED",
+              "ONGOING",
+              "PLANNED",
+              "POSSIBLE",
+              "DENIED"
+            ]
+          },
+          "trigger": {
+            "$ref": "#/$defs/trigger"
+          },
+          "arguments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/argument"
+            }
+          },
+          "time": {
+            "$ref": "#/$defs/time"
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "statement",
+          "modality",
+          "arguments",
+          "time",
+          "evidence"
+        ]
+      }
+    },
+    "relationClaims": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "eventMentions",
+    "relationClaims"
+  ]
+}

@@ -1,0 +1,30 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+*.jar binary
+
+# Keep released prompts and schemas byte-for-byte reproducible. See docs/README.md.
+src/main/resources/prompts/event-extraction/v[1-2]/system.md deprecated
+src/main/resources/prompts/event-extraction/v3/entity-role-addendum.md deprecated
+src/main/resources/prompts/event-extraction/v4/relation-claims-addendum.md deprecated
+src/main/resources/prompts/event-extraction/v5/time-resolution-addendum.md deprecated
+src/main/resources/prompts/event-extraction/v6/production-change-addendum.md deprecated
+src/main/resources/prompts/event-extraction/v7/relation-propositions-addendum.md deprecated
+src/main/resources/prompts/event-extraction/v8/response-contract-addendum.md deprecated
+src/main/resources/prompts/event-extraction/v9/semantic-pair-addendum.md deprecated
+src/main/resources/prompts/event-extraction/v10/empty-extraction-recovery.md deprecated
+src/main/resources/prompts/event-extraction/v10/event-mention-coverage-pass.md deprecated
+src/main/resources/schemas/event-extraction/v[1-7]/response.schema.json deprecated
+
+src/main/resources/prompts/causality/v[1-4]/system.md deprecated
+src/main/resources/prompts/causality/v[1-3]/user-template.md deprecated
+src/main/resources/prompts/causality/v[1-3]/repair-template.md deprecated
+src/main/resources/prompts/causality/v4/dossier-addendum.md deprecated
+src/main/resources/schemas/causality/v1/analysis-batch-result.schema.json deprecated
+src/main/resources/schemas/causality/v4/luna-dossier.schema.json deprecated
+src/main/resources/prompts/causality/adjudication-v[1345]/system.md deprecated
+src/main/resources/schemas/causality/adjudication-v1/review-result.schema.json deprecated
+
+# Still loaded when chainnews.causality.final-verdict-v2-enabled=false.
+src/main/resources/prompts/causality/adjudication-v6/system.md deprecated
+src/main/resources/schemas/causality/adjudication-v3/review-result.schema.json deprecated

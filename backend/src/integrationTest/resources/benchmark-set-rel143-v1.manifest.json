@@ -1,0 +1,30 @@
+{
+  "version": "rel-143-freeze-manifest-v1",
+  "datasetId": "rel-143-three-topic-families-v1",
+  "datasetFile": "benchmark-set-rel143-v1.json",
+  "frozenOn": "2026-11-30",
+  "hashAlgorithm": "SHA-256",
+  "canonicalization": "compact JSON preserving declared object and array order",
+  "fileSha256": "db0eac4dbe6f50b80de89bf8a24dd4ac417eb5d799b1568822317e5eaa2645c0",
+  "canonicalDatasetSha256": "284f1879178a444605ab2c03363e6aa610514e756bf2e40db6462e58d76d28ed",
+  "topicFamilies": [
+    {
+      "id": "HEALTHCARE_REGULATION",
+      "canonicalSha256": "bd76e61eaea36696c7b6792078cbbd834a2356cecb1c44999e8d3fb3ba7936e1",
+      "articleIds": ["F01", "F02", "F03", "E03", "E04", "Q02"],
+      "pairIds": ["I04", "P06", "U02"]
+    },
+    {
+      "id": "CYBERSECURITY_INFRASTRUCTURE",
+      "canonicalSha256": "8934414227d48fb9b1dd3aa3b160b7f2803583ed4711dc2d8770ff1f89ba81a5",
+      "articleIds": ["C01", "C02", "C03", "E01", "E02"],
+      "pairIds": ["I02", "P05"]
+    },
+    {
+      "id": "URBAN_ENVIRONMENT",
+      "canonicalSha256": "95d643ab379d1d36296e3b4a81534572a9de555d808745e6f43aa21a98e11107",
+      "articleIds": ["T01", "T02", "T03", "H01", "H02", "H03", "Q01", "Q03"],
+      "pairIds": ["I01", "I03", "U01", "N01", "N02"]
+    }
+  ]
+}

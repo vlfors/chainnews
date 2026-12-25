@@ -1,0 +1,21 @@
+{
+	admin off
+}
+
+{$CHAINNEWS_PREPROD_DOMAIN} {
+	@public {
+		method GET HEAD
+		path_regexp ^/api/v1/(events|chains|chains/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|events/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/chains)$
+	}
+	handle @public {
+		reverse_proxy {$CHAINNEWS_PREPROD_UPSTREAM:app:8080} {
+			header_up -Forwarded
+			header_up -X-Real-IP
+			header_up -X-Forwarded-Port
+			header_up -X-Forwarded-Prefix
+		}
+	}
+	handle {
+		respond 404
+	}
+}

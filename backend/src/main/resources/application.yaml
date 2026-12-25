@@ -1,0 +1,537 @@
+spring:
+  application:
+    name: chainnews
+  modulith:
+    detection-strategy: explicitly-annotated
+  datasource:
+    url: jdbc:postgresql://${CHAINNEWS_POSTGRES_HOST:localhost}:${CHAINNEWS_POSTGRES_PORT:5432}/${CHAINNEWS_POSTGRES_DB:chainnews}
+    username: ${CHAINNEWS_POSTGRES_USER:chainnews}
+    password: ${CHAINNEWS_POSTGRES_PASSWORD:chainnews}
+  sql:
+    init:
+      mode: never
+  neo4j:
+    uri: ${CHAINNEWS_NEO4J_URI:bolt://localhost:7687}
+    authentication:
+      username: ${CHAINNEWS_NEO4J_USER:neo4j}
+      password: ${CHAINNEWS_NEO4J_PASSWORD:chainnews}
+  kafka:
+    bootstrap-servers: ${CHAINNEWS_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: chainnews
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          # graphProjectionHealth stays in /actuator/health only: PostgreSQL endpoints keep serving
+          # while the graph rebuilds or replays (stage-4 §11).
+          # eventResolution: DOWN when extraction runs without embeddings/resolution messaging (silent stop).
+          include: readinessState,candidateConfiguration,eventResolution
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+server:
+  port: ${CHAINNEWS_PORT:8080}
+  forward-headers-strategy: ${CHAINNEWS_FORWARD_HEADERS_STRATEGY:NONE}
+  tomcat:
+    remoteip:
+      internal-proxies: ${CHAINNEWS_TRUSTED_PROXIES:}
+
+logging:
+  pattern:
+    # Adds a root correlation id and ingestion context when they are present.
+    correlation: '%replace([%X{correlationId}] ){"^\[\] $", ""}%replace([%X{ingestion.source}%replace( %X{ingestion.runId}){"^ $", ""}] ){"^\[\] $", ""}'
+  level:
+    dev.vlfors.chainnews.ingestion: ${CHAINNEWS_INGESTION_LOG_LEVEL:INFO}
+
+chainnews:
+  query:
+    enabled: ${CHAINNEWS_QUERY_ENABLED:false}
+    public-sources: ${CHAINNEWS_QUERY_PUBLIC_SOURCES:}
+    cursor-secret: ${CHAINNEWS_QUERY_CURSOR_SECRET:}
+    previous-cursor-secret: ${CHAINNEWS_QUERY_PREVIOUS_CURSOR_SECRET:}
+  paid-budget:
+    # REL-91: persisted admission for every physical paid call. Disabled for local/scripted operation by default.
+    enabled: ${CHAINNEWS_PAID_BUDGET_ENABLED:false}
+    admin-enabled: ${CHAINNEWS_PAID_BUDGET_ADMIN_ENABLED:false}
+    auto-start-daily: ${CHAINNEWS_PAID_BUDGET_AUTO_START_DAILY:false}
+    global-daily-enabled: ${CHAINNEWS_PAID_BUDGET_GLOBAL_DAILY_ENABLED:false}
+    allow-unverified-cost: ${CHAINNEWS_PAID_BUDGET_ALLOW_UNVERIFIED_COST:false}
+    # Alpha/testing: account only settled provider usage. Enable before unattended/public paid runs so
+    # concurrent calls reserve their worst-case tokens before dispatch.
+    token-reservations-enabled: ${CHAINNEWS_PAID_BUDGET_TOKEN_RESERVATIONS_ENABLED:false}
+    # Alpha E2E only: keep the per-run USD fence and emergency stop, but bypass article/call/token/
+    # concurrency/deadline gates. Frozen prices and complete provider usage remain mandatory because
+    # the USD fence cannot be enforced without them.
+    usd-only-mode: ${CHAINNEWS_PAID_BUDGET_USD_ONLY_MODE:false}
+    zone-id: ${CHAINNEWS_PAID_BUDGET_ZONE_ID:UTC}
+    run-duration: ${CHAINNEWS_PAID_BUDGET_RUN_DURATION:PT45M}
+    reservation-lease: ${CHAINNEWS_PAID_BUDGET_RESERVATION_LEASE:PT5M}
+    recovery-delay: ${CHAINNEWS_PAID_BUDGET_RECOVERY_DELAY:PT1M}
+    daily-cron: ${CHAINNEWS_PAID_BUDGET_DAILY_CRON:0 0 0 * * *}
+    max-articles: ${CHAINNEWS_PAID_BUDGET_MAX_ARTICLES:24}
+    max-calls: ${CHAINNEWS_PAID_BUDGET_MAX_CALLS:270}
+    max-input-tokens: ${CHAINNEWS_PAID_BUDGET_MAX_INPUT_TOKENS:3000000}
+    max-output-tokens: ${CHAINNEWS_PAID_BUDGET_MAX_OUTPUT_TOKENS:700000}
+    max-concurrency: ${CHAINNEWS_PAID_BUDGET_MAX_CONCURRENCY:1}
+    max-usd: ${CHAINNEWS_PAID_BUDGET_MAX_USD:}
+    usd-safety-reserve: ${CHAINNEWS_PAID_BUDGET_USD_SAFETY_RESERVE:0.02}
+    global-daily-max-calls: ${CHAINNEWS_PAID_BUDGET_GLOBAL_DAILY_MAX_CALLS:2000}
+    global-daily-max-input-tokens: ${CHAINNEWS_PAID_BUDGET_GLOBAL_DAILY_MAX_INPUT_TOKENS:10000000}
+    global-daily-max-output-tokens: ${CHAINNEWS_PAID_BUDGET_GLOBAL_DAILY_MAX_OUTPUT_TOKENS:2000000}
+    global-daily-max-concurrency: ${CHAINNEWS_PAID_BUDGET_GLOBAL_DAILY_MAX_CONCURRENCY:4}
+    stage-max-calls:
+      extraction: ${CHAINNEWS_PAID_BUDGET_EXTRACTION_MAX_CALLS:40}
+      embedding: ${CHAINNEWS_PAID_BUDGET_EMBEDDING_MAX_CALLS:40}
+      luna: ${CHAINNEWS_PAID_BUDGET_LUNA_MAX_CALLS:120}
+      terra: ${CHAINNEWS_PAID_BUDGET_TERRA_MAX_CALLS:50}
+      sol: ${CHAINNEWS_PAID_BUDGET_SOL_MAX_CALLS:20}
+    stage-max-input-tokens:
+      extraction: ${CHAINNEWS_PAID_BUDGET_EXTRACTION_MAX_INPUT_TOKENS:500000}
+      embedding: ${CHAINNEWS_PAID_BUDGET_EMBEDDING_MAX_INPUT_TOKENS:100000}
+      luna: ${CHAINNEWS_PAID_BUDGET_LUNA_MAX_INPUT_TOKENS:1500000}
+      terra: ${CHAINNEWS_PAID_BUDGET_TERRA_MAX_INPUT_TOKENS:600000}
+      sol: ${CHAINNEWS_PAID_BUDGET_SOL_MAX_INPUT_TOKENS:300000}
+    stage-max-output-tokens:
+      extraction: ${CHAINNEWS_PAID_BUDGET_EXTRACTION_MAX_OUTPUT_TOKENS:100000}
+      embedding: ${CHAINNEWS_PAID_BUDGET_EMBEDDING_MAX_OUTPUT_TOKENS:0}
+      luna: ${CHAINNEWS_PAID_BUDGET_LUNA_MAX_OUTPUT_TOKENS:400000}
+      terra: ${CHAINNEWS_PAID_BUDGET_TERRA_MAX_OUTPUT_TOKENS:150000}
+      sol: ${CHAINNEWS_PAID_BUDGET_SOL_MAX_OUTPUT_TOKENS:50000}
+    stage-max-concurrency:
+      extraction: ${CHAINNEWS_PAID_BUDGET_EXTRACTION_MAX_CONCURRENCY:1}
+      embedding: ${CHAINNEWS_PAID_BUDGET_EMBEDDING_MAX_CONCURRENCY:1}
+      luna: ${CHAINNEWS_PAID_BUDGET_LUNA_MAX_CONCURRENCY:1}
+      terra: ${CHAINNEWS_PAID_BUDGET_TERRA_MAX_CONCURRENCY:1}
+      sol: ${CHAINNEWS_PAID_BUDGET_SOL_MAX_CONCURRENCY:1}
+    stage-max-output-tokens-per-call:
+      extraction: ${CHAINNEWS_PAID_BUDGET_EXTRACTION_MAX_OUTPUT_PER_CALL:16384}
+      embedding: 0
+      luna: ${CHAINNEWS_PAID_BUDGET_LUNA_MAX_OUTPUT_PER_CALL:4096}
+      terra: ${CHAINNEWS_PAID_BUDGET_TERRA_MAX_OUTPUT_PER_CALL:4096}
+      sol: ${CHAINNEWS_PAID_BUDGET_SOL_MAX_OUTPUT_PER_CALL:4096}
+    # provider|model|input-per-million|output-per-million|cached-input-per-million; semicolon-separated.
+    frozen-prices: ${CHAINNEWS_PAID_BUDGET_FROZEN_PRICES:}
+    reconciliation-absolute-tolerance: ${CHAINNEWS_PAID_BUDGET_RECONCILIATION_ABSOLUTE_TOLERANCE:0.01}
+    reconciliation-relative-tolerance: ${CHAINNEWS_PAID_BUDGET_RECONCILIATION_RELATIVE_TOLERANCE:0.05}
+  runtime:
+    # REL-141: enable this (or production edges) only with the semantic fingerprint of the approved benchmark.
+    release-gate-enabled: ${CHAINNEWS_RUNTIME_RELEASE_GATE_ENABLED:false}
+    tested-profile-fingerprint: ${CHAINNEWS_RUNTIME_TESTED_PROFILE_FINGERPRINT:}
+    build-version: ${CHAINNEWS_BUILD_VERSION:UNKNOWN}
+    git-commit: ${CHAINNEWS_GIT_COMMIT:UNKNOWN}
+  graph:
+    enabled: ${CHAINNEWS_GRAPH_ENABLED:true}
+    messaging:
+      consumer-name: ${CHAINNEWS_GRAPH_CONSUMER:chainnews-graph-v1}
+      retry-delay: ${CHAINNEWS_GRAPH_RETRY_DELAY:5s}
+      max-attempts: ${CHAINNEWS_GRAPH_MAX_ATTEMPTS:10}
+      dead-letter-suffix: ${CHAINNEWS_GRAPH_DLT_SUFFIX:.dlt}
+  validation:
+    # Hypothesis registration, causal decision policy and accepted relation lifecycle.
+    enabled: ${CHAINNEWS_VALIDATION_ENABLED:true}
+    # REL-130: explicit mediated-path persistence/projection. A path never creates a compressed causal edge.
+    mediated-paths-enabled: ${CHAINNEWS_VALIDATION_MEDIATED_PATHS_ENABLED:false}
+    # Operator rollback of LLM-created relations (POST /api/v1/admin/relations/llm-revocations, role RELATION_OPERATOR).
+    llm-revocation-admin:
+      enabled: ${CHAINNEWS_VALIDATION_LLM_REVOCATION_ADMIN_ENABLED:false}
+    # Alpha operator redrive: promote current shadow ACCEPT decisions after edge publication is enabled.
+    shadow-promotion-admin:
+      enabled: ${CHAINNEWS_VALIDATION_SHADOW_PROMOTION_ADMIN_ENABLED:false}
+    messaging:
+      consumer-name: ${CHAINNEWS_VALIDATION_CONSUMER:chainnews-validation-v1}
+      open-decision-topic: ${CHAINNEWS_VALIDATION_OPEN_DECISION_TOPIC:causal-open-decision.completed.v1}
+      retry-delay: ${CHAINNEWS_VALIDATION_RETRY_DELAY:5s}
+      max-attempts: ${CHAINNEWS_VALIDATION_MAX_ATTEMPTS:10}
+    # REL-70/REL-74: schema-2 activation. Absent or false keeps the deprecated v1 listener.
+    final-verdict-v2-enabled: ${CHAINNEWS_VALIDATION_FINAL_VERDICT_V2_ENABLED:true}
+    # REL-75/REL-74: revision from evidence fingerprints. Absent or false keeps the deprecated policy.
+    revision-v2-enabled: ${CHAINNEWS_VALIDATION_REVISION_V2_ENABLED:false}
+  causality:
+    # Registration runs always; analysis waits until a chat model is configured.
+    enabled: ${CHAINNEWS_CAUSALITY_ENABLED:true}
+    # Coalesce technical endpoint rebindings before an extracted relation claim enters paid analysis.
+    extracted-claim-settle-delay: ${CHAINNEWS_CAUSALITY_EXTRACTED_CLAIM_SETTLE_DELAY:PT2S}
+    # REL-139: durable bounded multi-step orchestration. It remains off until the separate activation gate.
+    mediated-path-orchestration:
+      enabled: ${CHAINNEWS_CAUSALITY_MEDIATED_PATH_ORCHESTRATION_ENABLED:false}
+      manifest-enabled: ${CHAINNEWS_CAUSALITY_MEDIATED_PATH_MANIFEST_ENABLED:true}
+      lease: ${CHAINNEWS_CAUSALITY_MEDIATED_PATH_LEASE:PT10M}
+      retry-delay: ${CHAINNEWS_CAUSALITY_MEDIATED_PATH_RETRY_DELAY:PT10S}
+      max-attempts: ${CHAINNEWS_CAUSALITY_MEDIATED_PATH_MAX_ATTEMPTS:3}
+      worker-delay: ${CHAINNEWS_CAUSALITY_MEDIATED_PATH_WORKER_DELAY:PT1S}
+    provider: ${CHAINNEWS_CAUSALITY_PROVIDER:configured-chat-model}
+    # REL-60: analyse an online target group once it has not changed for this long (PT0S disables the wait),
+    # but never later than group-max-wait after its first unanalysed change.
+    group-quiet-period: ${CHAINNEWS_CAUSALITY_GROUP_QUIET_PERIOD:PT5M}
+    group-max-wait: ${CHAINNEWS_CAUSALITY_GROUP_MAX_WAIT:PT30M}
+    # REL-63 (variant A): reuse a pair's earlier Luna analysis while its own facts, evidence and temporal assessment
+    # are unchanged; only new or changed pairs go to the model. Off: every group change re-analyses all its pairs.
+    pair-analysis-reuse-enabled: ${CHAINNEWS_CAUSALITY_PAIR_ANALYSIS_REUSE_ENABLED:false}
+    standard-model-route: ${CHAINNEWS_CAUSALITY_STANDARD_MODEL:}
+    premium-model-route: ${CHAINNEWS_CAUSALITY_PREMIUM_MODEL:}
+    terra-model-route: ${CHAINNEWS_CAUSALITY_TERRA_MODEL:}
+    sol-model-route: ${CHAINNEWS_CAUSALITY_SOL_MODEL:}
+    terra-input-cost-per-million-usd: ${CHAINNEWS_CAUSALITY_TERRA_INPUT_COST_PER_MILLION_USD:0}
+    terra-output-cost-per-million-usd: ${CHAINNEWS_CAUSALITY_TERRA_OUTPUT_COST_PER_MILLION_USD:0}
+    sol-input-cost-per-million-usd: ${CHAINNEWS_CAUSALITY_SOL_INPUT_COST_PER_MILLION_USD:0}
+    sol-output-cost-per-million-usd: ${CHAINNEWS_CAUSALITY_SOL_OUTPUT_COST_PER_MILLION_USD:0}
+    # REL-36: rolling 24h cap on paid Luna analysis (empty = no cap); needs non-zero Luna rates when set.
+    luna-input-cost-per-million-usd: ${CHAINNEWS_CAUSALITY_LUNA_INPUT_COST_PER_MILLION_USD:0}
+    luna-output-cost-per-million-usd: ${CHAINNEWS_CAUSALITY_LUNA_OUTPUT_COST_PER_MILLION_USD:0}
+    analysis-daily-budget-usd: ${CHAINNEWS_CAUSALITY_ANALYSIS_DAILY_BUDGET_USD:}
+    # Rolling 24h cap on estimated Terra/Sol spend; empty disables it. Needs non-zero cost rates above
+    # and is mandatory once production edges are enabled.
+    adjudication-daily-budget-usd: ${CHAINNEWS_CAUSALITY_ADJUDICATION_DAILY_BUDGET_USD:}
+    # Explicit opt-in: without configured Terra/Sol routes no external adjudication is executed.
+    adjudication-enabled: ${CHAINNEWS_CAUSALITY_ADJUDICATION_ENABLED:false}
+    # REL-69/REL-74: self-contained Terra/Sol verdict. Absent or false keeps deprecated prompt v6.
+    final-verdict-v2-enabled: ${CHAINNEWS_CAUSALITY_FINAL_VERDICT_V2_ENABLED:true}
+    # LLM verdicts are recorded and projected, but never mutate accepted causal relations by default.
+    adjudication-shadow-mode: ${CHAINNEWS_CAUSALITY_ADJUDICATION_SHADOW_MODE:true}
+    # Second explicit key required together with shadow-mode=false after the production checklist is approved.
+    adjudication-production-edges-enabled: ${CHAINNEWS_CAUSALITY_PRODUCTION_EDGES_ENABLED:false}
+    # Provider retries are scheduled per work item with exponential backoff: base, 2x, 4x, ...
+    retry-base-delay: ${CHAINNEWS_CAUSALITY_RETRY_BASE_DELAY:PT10S}
+    review-retry-base-delay: ${CHAINNEWS_CAUSALITY_REVIEW_RETRY_BASE_DELAY:PT1M}
+    review-retry-max-delay: ${CHAINNEWS_CAUSALITY_REVIEW_RETRY_MAX_DELAY:PT1H}
+    # Outer wall-clock guards: transport timeouts still apply, but cannot pin the causality worker indefinitely.
+    analysis-call-timeout: ${CHAINNEWS_CAUSALITY_ANALYSIS_CALL_TIMEOUT:PT90S}
+    # Long enough for Terra's ordered three-provider failover, but always shorter than the work lease.
+    review-call-timeout: ${CHAINNEWS_CAUSALITY_REVIEW_CALL_TIMEOUT:PT4M}
+    # Kept for historical configuration compatibility. REL-160 does not dispatch recall samples.
+    review-recall-audit-percent: ${CHAINNEWS_CAUSALITY_REVIEW_RECALL_AUDIT_PERCENT:0}
+    review-terra-max-inflight: ${CHAINNEWS_CAUSALITY_REVIEW_TERRA_MAX_INFLIGHT:4}
+    review-sol-max-inflight: ${CHAINNEWS_CAUSALITY_REVIEW_SOL_MAX_INFLIGHT:1}
+    provider-max-output-tokens: ${CHAINNEWS_CAUSALITY_PROVIDER_MAX_OUTPUT_TOKENS:64000}
+    worker-delay: ${CHAINNEWS_CAUSALITY_WORKER_DELAY:PT1S}
+    messaging:
+      consumer-name: ${CHAINNEWS_CAUSALITY_CONSUMER:chainnews-causality-v1}
+      retry-delay: ${CHAINNEWS_CAUSALITY_RETRY_DELAY:5s}
+      max-attempts: ${CHAINNEWS_CAUSALITY_MAX_ATTEMPTS:10}
+  candidates:
+    enabled: ${CHAINNEWS_CANDIDATES_ENABLED:true}
+    # REL-124: bounded, type-independent discovery. Ranking and audit capacity are recorded per run.
+    semantic-open-endpoints-enabled: ${CHAINNEWS_CANDIDATES_SEMANTIC_OPEN_ENDPOINTS_ENABLED:true}
+    semantic-open-endpoints-limit: ${CHAINNEWS_CANDIDATES_SEMANTIC_OPEN_ENDPOINTS_LIMIT:4}
+    semantic-open-endpoints-audit-limit: ${CHAINNEWS_CANDIDATES_SEMANTIC_OPEN_ENDPOINTS_AUDIT_LIMIT:100}
+    semantic-open-endpoints-minimum-similarity: ${CHAINNEWS_CANDIDATES_SEMANTIC_OPEN_ENDPOINTS_MINIMUM_SIMILARITY:0.75}
+    # 12: REL-159 excludes referential pronouns from provisional entity anchors.
+    config-generation: ${CHAINNEWS_CANDIDATES_CONFIG_GENERATION:12}
+    search-version: candidate-search-v3-open-endpoints
+    type-policy-version: candidate-type-compatibility-v3
+    entity-policy-version: candidate-entity-policy-v6
+    window: P30D
+    max-time-granularity: MONTH
+    max-ongoing-source-age: P180D
+    max-anchor-entities: 32
+    max-sources-per-entity: 100
+    max-pool-size: 500
+    top-k: 20
+    audit-top-m: 100
+    max-claim-sources-per-target: 10
+    # REL-26: IMPLIED article claims ("X rose after Y") also become candidates (research mode, own limit).
+    implied-claims-enabled: ${CHAINNEWS_CANDIDATES_IMPLIED_CLAIMS_ENABLED:true}
+    # REL-68/REL-74: positive propositions. Absent or false keeps the deprecated lexical channel.
+    proposition-v2-enabled: ${CHAINNEWS_CANDIDATES_PROPOSITION_V2_ENABLED:false}
+    # REL-71: sources with no stated interval. Zero leaves the channel off.
+    unknown-time-source-quota: ${CHAINNEWS_CANDIDATES_UNKNOWN_TIME_QUOTA:0}
+    # REL-72/REL-74: class-overlap retrieval. Absent or false leaves it off. Budget 0 refuses a paid call.
+    impact-exposure-enabled: ${CHAINNEWS_CANDIDATES_IMPACT_EXPOSURE_ENABLED:false}
+    impact-exposure-quota: ${CHAINNEWS_CANDIDATES_IMPACT_EXPOSURE_QUOTA:0}
+    impact-exposure-top-n: ${CHAINNEWS_CANDIDATES_IMPACT_EXPOSURE_TOP_N:50}
+    impact-exposure-daily-budget-usd: ${CHAINNEWS_CANDIDATES_IMPACT_EXPOSURE_BUDGET_USD:0}
+    max-implied-claim-sources-per-target: ${CHAINNEWS_CANDIDATES_MAX_IMPLIED_CLAIM_SOURCES:10}
+    # REL-36: a confirmed entity anchoring at least this many events weighs like a common entity (0 = off).
+    hub-fan-out: ${CHAINNEWS_CANDIDATES_HUB_FAN_OUT:50}
+    # REL-37: provisional (unconfirmed, non-generic) entities may anchor search. On by default since REL-41
+    # (owner decision 2026-11-10): new topics work without a hand-made catalog; guarded by the generic-name
+    # stoplist, max-provisional-anchors, hub-fan-out and the Luna daily budget. Set false if it costs too much.
+    provisional-anchors-enabled: ${CHAINNEWS_CANDIDATES_PROVISIONAL_ANCHORS_ENABLED:true}
+    max-provisional-anchors: ${CHAINNEWS_CANDIDATES_MAX_PROVISIONAL_ANCHORS:3}
+    audit-retention: P90D
+    common-entity-weight: 0.25
+    weights:
+      temporal: 0.35
+      entity: 0.45
+      type: 0.20
+    messaging:
+      topic: ${CHAINNEWS_CANDIDATES_TOPIC:canonical-event.changed.v2}
+      consumer-name: ${CHAINNEWS_CANDIDATES_CONSUMER:chainnews-candidates-v1}
+      retry-delay: ${CHAINNEWS_CANDIDATES_RETRY_DELAY:5s}
+      max-attempts: ${CHAINNEWS_CANDIDATES_MAX_ATTEMPTS:10}
+      dead-letter-topic: ${CHAINNEWS_CANDIDATES_DLT_TOPIC:}
+  events:
+    # REL-129: model-suggested knowledge verification and verified-only enrichment. Default-off.
+    knowledge-hypotheses-enabled: ${CHAINNEWS_EVENTS_KNOWLEDGE_HYPOTHESES_ENABLED:false}
+    knowledge-verification-delay: ${CHAINNEWS_EVENTS_KNOWLEDGE_VERIFICATION_DELAY:PT5S}
+    # Deduplication horizon of consumer_inbox: keep it longer than Kafka topic retention plus retry/requeue windows.
+    inbox-retention:
+      enabled: ${CHAINNEWS_INBOX_RETENTION_ENABLED:true}
+      retention: ${CHAINNEWS_INBOX_RETENTION:P30D}
+      batch-size: ${CHAINNEWS_INBOX_RETENTION_BATCH_SIZE:500}
+      max-batches-per-run: ${CHAINNEWS_INBOX_RETENTION_MAX_BATCHES:20}
+      interval: ${CHAINNEWS_INBOX_RETENTION_INTERVAL:PT1H}
+    # REL-46: an OCCURRED event whose articles state no time gets the week before its first article as a
+    # PUBLICATION_FALLBACK interval for Candidate Search only; causality still sees the time as unknown.
+    # REL-71: when temporal evidence v2 is on, that fallback is observation time and is not an event interval.
+    time:
+      publication-fallback-enabled: ${CHAINNEWS_EVENTS_TIME_PUBLICATION_FALLBACK_ENABLED:true}
+      temporal-evidence-v2-enabled: ${CHAINNEWS_EVENTS_TEMPORAL_EVIDENCE_V2_ENABLED:false}
+    entity-resolution:
+      algorithm-version: ${CHAINNEWS_ENTITY_RESOLUTION_VERSION:entity-resolution-v8}
+      fuzzy-threshold: ${CHAINNEWS_ENTITY_RESOLUTION_FUZZY_THRESHOLD:0.72}
+      candidate-limit: ${CHAINNEWS_ENTITY_RESOLUTION_CANDIDATE_LIMIT:10}
+      catalog-scan-limit: ${CHAINNEWS_ENTITY_RESOLUTION_CATALOG_SCAN_LIMIT:5000}
+    # Curated canonical entities. Event identity remains PROVISIONAL while any entity is
+    # unresolved, but confirmed anchors can still participate in candidate search.
+    canonical-entities:
+      enabled: ${CHAINNEWS_CANONICAL_ENTITIES_ENABLED:true}
+      entries:
+        - { type: ASSET, name: Bitcoin, aliases: [BTC, "Bitcoin (CRYPTO: BTC)"] }
+        - { type: ASSET, name: Ethereum, aliases: [ETH, Ether] }
+        - { type: ASSET, name: Solana, aliases: [SOL] }
+        - { type: ASSET, name: XRP }
+        - { type: ASSET, name: BNB }
+        - { type: ASSET, name: Dogecoin, aliases: [DOGE] }
+        - { type: ASSET, name: Monero, aliases: [XMR] }
+        - { type: ASSET, name: Zcash, aliases: [ZEC] }
+        - { type: ASSET, name: Avalanche, aliases: [AVAX] }
+        - { type: ASSET, name: SUI }
+        - { type: ASSET, name: NEAR }
+        - { type: ASSET, name: Bittensor, aliases: [TAO] }
+        - { type: ASSET, name: Uniswap, aliases: [UNI] }
+        - { type: ASSET, name: Hyperliquid, aliases: [HYPE, Hyperliquid (HYPE)] }
+        # REL-51: a commodity and its price benchmarks are related (UNDERLYING_ASSET_OF), never merged.
+        - { type: ASSET, name: Crude oil, aliases: [crude, oil, crude oil prices, oil prices] }
+        - { type: ASSET, name: Brent crude, aliases: [Brent, Brent crude oil], underlying: Crude oil }
+        - { type: ASSET, name: WTI crude, aliases: [WTI, West Texas Intermediate, WTI crude oil, U.S. crude], underlying: Crude oil }
+        - { type: ASSET, name: the S&P 500, aliases: [S&P 500, S&P500, SP500] }
+        - { type: ASSET, name: Dow Jones Industrial Average, aliases: [Dow Jones, DJIA, the Dow] }
+        - { type: ASSET, name: Nasdaq Composite, aliases: [the Nasdaq Composite] }
+        - { type: ASSET, name: the 10-year Treasury yield, aliases: [10-year Treasury yield, 10-year yield] }
+        - { type: ASSET, name: the VIX, aliases: [VIX, The CBOE Volatility Index (VIX)] }
+        - { type: ASSET, name: Riot Platforms, aliases: [Riot], issuer: Riot }
+        - { type: ASSET, name: MARA Holdings, issuer: MARA Holdings, identifiers: ["TICKER:NASDAQ:MARA"] }
+        - { type: ASSET, name: Strategy, issuer: Strategy, identifiers: ["TICKER:NASDAQ:MSTR"] }
+        - { type: ASSET, name: NVIDIA, aliases: ["NVIDIA (NASDAQ:NVDA)", NVIDIA stock, NVIDIA shares], issuer: NVIDIA, identifiers: ["TICKER:NASDAQ:NVDA"] }
+        - { type: ASSET, name: Microsoft stock, aliases: [Microsoft shares], issuer: Microsoft, identifiers: ["TICKER:NASDAQ:MSFT"] }
+        - { type: ASSET, name: Meta Platforms, issuer: Meta Platforms }
+        - { type: ASSET, name: Hut 8, issuer: Hut 8 }
+        # REL-51: the company and its shares stay two entities linked by ISSUER_OF.
+        - { type: ASSET, name: Samsung Electronics, issuer: Samsung Electronics }
+        - { type: ASSET, name: SK Hynix, issuer: SK Hynix }
+        # REL-31: funds tracking an asset; UNDERLYING_ASSET_OF relation, "spot X ETF" aliases are generated.
+        - { type: PRODUCT, name: Bitcoin ETF, underlying: Bitcoin }
+        - { type: PRODUCT, name: Ethereum ETF, underlying: Ethereum }
+        - { type: PRODUCT, name: Solana ETF, underlying: Solana }
+        - { type: PRODUCT, name: XRP ETF, underlying: XRP }
+        - { type: ORGANIZATION, name: Strategy, aliases: [MicroStrategy] }
+        - { type: ORGANIZATION, name: Strive }
+        - { type: ORGANIZATION, name: Riot, aliases: [Riot Platforms] }
+        - { type: ORGANIZATION, name: Bitmine, aliases: [Bitmine Immersion Technologies] }
+        - { type: ORGANIZATION, name: Coinbase }
+        - { type: ORGANIZATION, name: Circle }
+        - { type: ORGANIZATION, name: Metaplanet }
+        - { type: ORGANIZATION, name: Hut 8 }
+        - { type: ORGANIZATION, name: MARA Holdings, aliases: [MARA] }
+        - { type: ORGANIZATION, name: Microsoft }
+        - { type: ORGANIZATION, name: NVIDIA, aliases: [Nvidia, NVIDIA Corporation] }
+        - { type: ORGANIZATION, name: Samsung Electronics, aliases: [Samsung] }
+        - { type: ORGANIZATION, name: SK Hynix, aliases: [SK hynix] }
+        - { type: ORGANIZATION, name: Meta Platforms, aliases: [Meta] }
+        - { type: ORGANIZATION, name: Amazon }
+        - { type: ORGANIZATION, name: Alphabet }
+        # REL-38: related to Alphabet through SUBSIDIARY_OF, not merged with it by an alias.
+        - { type: ORGANIZATION, name: Google, parent: Alphabet }
+        - { type: ORGANIZATION, name: The Fed, aliases: [Federal Reserve, Fed, the Federal Reserve] }
+        - { type: ORGANIZATION, name: Ethena }
+        - { type: ORGANIZATION, name: OpenAI }
+        - { type: ORGANIZATION, name: Tesla }
+        - { type: ORGANIZATION, name: JPMorgan Chase, aliases: [JPMorgan] }
+        - { type: ORGANIZATION, name: Morgan Stanley }
+        - { type: ORGANIZATION, name: BlackRock }
+        - { type: ORGANIZATION, name: Binance }
+        - { type: ORGANIZATION, name: CoinShares }
+        - { type: ORGANIZATION, name: Galaxy Digital }
+        - { type: ORGANIZATION, name: SEC, aliases: [the SEC, U.S. Securities and Exchange Commission, Securities and Exchange Commission] }
+        - { type: PERSON, name: Sam Altman }
+        - { type: PERSON, name: Michael Saylor }
+        - { type: PERSON, name: Jerome Powell }
+        - { type: PERSON, name: Donald Trump, aliases: [President Donald Trump, President Trump, Trump] }
+        - { type: PERSON, name: Gina Hinojosa }
+        # Politics: US institutions, parties and officials that drive crypto/market news.
+        - { type: ORGANIZATION, name: Congress, aliases: [U.S. Congress, the Congress] }
+        - { type: ORGANIZATION, name: Senate, aliases: [U.S. Senate, the Senate] }
+        - { type: ORGANIZATION, name: House of Representatives, aliases: [the House, U.S. House, House] }
+        - { type: ORGANIZATION, name: Democratic Party, aliases: [Democrats, the Democrats] }
+        - { type: ORGANIZATION, name: Republican Party, aliases: [Republicans, the Republicans, GOP] }
+        - { type: ORGANIZATION, name: House Democrats }
+        - { type: ORGANIZATION, name: Senate Democrats }
+        - { type: ORGANIZATION, name: House Republicans }
+        - { type: ORGANIZATION, name: Senate Republicans }
+        - { type: ORGANIZATION, name: White House, aliases: [the White House] }
+        - { type: ORGANIZATION, name: Trump administration, aliases: [the Trump administration] }
+        - { type: ORGANIZATION, name: U.S. government, aliases: [the U.S. government, US government, the federal government] }
+        - { type: ORGANIZATION, name: U.S. Treasury, aliases: [Treasury, the Treasury, Treasury Department] }
+        - { type: ORGANIZATION, name: CFTC, aliases: [the CFTC, Commodity Futures Trading Commission] }
+        - { type: ORGANIZATION, name: Supreme Court, aliases: [the Supreme Court, U.S. Supreme Court] }
+        - { type: ORGANIZATION, name: Senate Banking Committee }
+        - { type: ORGANIZATION, name: House Financial Services Committee }
+        - { type: ORGANIZATION, name: European Union, aliases: [EU, the European Union] }
+        - { type: ORGANIZATION, name: European Central Bank, aliases: [ECB] }
+        - { type: PERSON, name: JD Vance, aliases: [Vice President JD Vance, J.D. Vance] }
+        - { type: PERSON, name: Scott Bessent, aliases: [Treasury Secretary Scott Bessent] }
+        - { type: PERSON, name: Paul Atkins, aliases: [SEC Chair Paul Atkins] }
+        - { type: PERSON, name: Elizabeth Warren, aliases: [Sen. Elizabeth Warren] }
+        - { type: PERSON, name: Cynthia Lummis, aliases: [Sen. Cynthia Lummis] }
+        - { type: PERSON, name: Tim Scott, aliases: [Sen. Tim Scott] }
+        - { type: PERSON, name: Hakeem Jeffries }
+        - { type: PERSON, name: Mike Johnson, aliases: [Speaker Mike Johnson] }
+        - { type: PERSON, name: John Thune }
+        - { type: PERSON, name: Chuck Schumer }
+        - { type: PERSON, name: Kamala Harris }
+        - { type: PERSON, name: Gavin Newsom }
+        - { type: LOCATION, name: United States, aliases: [U.S., US, the United States, America] }
+        - { type: LOCATION, name: Texas }
+        - { type: LOCATION, name: Washington }
+    embedding:
+      enabled: ${CHAINNEWS_EVENT_EMBEDDING_ENABLED:false}
+    resolution:
+      messaging:
+        enabled: ${CHAINNEWS_EVENT_RESOLUTION_MESSAGING_ENABLED:true}
+        topic: ${CHAINNEWS_EVENT_RESOLUTION_TOPIC:event-mention.resolution-requested.v1}
+        consumer-name: ${CHAINNEWS_EVENT_RESOLUTION_CONSUMER:event-mention-resolution-v1}
+        processing-version: ${CHAINNEWS_EVENT_RESOLUTION_PROCESSING_VERSION:event-mention-resolution-worker-v1}
+        retry-delay: ${CHAINNEWS_EVENT_RESOLUTION_RETRY_DELAY:5s}
+        dead-letter:
+          topic: ${CHAINNEWS_EVENT_RESOLUTION_DLT_TOPIC:}
+          max-attempts: ${CHAINNEWS_EVENT_RESOLUTION_MAX_ATTEMPTS:10}
+      # REL-66: after each resolved mention, re-resolve nearby provisional single-mention Events (created only
+      # because nothing matched yet), so the order in which articles arrive does not decide Event identity.
+      reconciliation-enabled: ${CHAINNEWS_EVENT_RECONCILIATION_ENABLED:true}
+      reprocessing:
+        enabled: ${CHAINNEWS_EVENT_REPROCESSING_ENABLED:false}
+        batch-size: ${CHAINNEWS_EVENT_REPROCESSING_BATCH_SIZE:50}
+        poll-interval: ${CHAINNEWS_EVENT_REPROCESSING_POLL_INTERVAL:1m}
+        initial-delay: ${CHAINNEWS_EVENT_REPROCESSING_INITIAL_DELAY:30s}
+    retrieval:
+      event-limit: ${CHAINNEWS_EVENT_RETRIEVAL_EVENT_LIMIT:10}
+      mention-pool-limit: ${CHAINNEWS_EVENT_RETRIEVAL_MENTION_POOL_LIMIT:100}
+      minimum-similarity: ${CHAINNEWS_EVENT_RETRIEVAL_MINIMUM_SIMILARITY:0.70}
+    extraction:
+      enabled: ${CHAINNEWS_EVENT_EXTRACTION_ENABLED:false}
+      # REL-119: extraction is always event-only; this enables the separate semantic proposition pass.
+      propositions-v2-enabled: ${CHAINNEWS_EVENT_PROPOSITIONS_V2_ENABLED:false}
+      model: ${CHAINNEWS_EVENT_EXTRACTION_MODEL:}
+      timeout: ${CHAINNEWS_EVENT_EXTRACTION_TIMEOUT:60s}
+      retries: ${CHAINNEWS_EVENT_EXTRACTION_RETRIES:2}
+      reprocessing:
+        enabled: ${CHAINNEWS_EVENT_EXTRACTION_REPROCESSING_ENABLED:false}
+        batch-size: ${CHAINNEWS_EVENT_EXTRACTION_REPROCESSING_BATCH_SIZE:25}
+        poll-interval: ${CHAINNEWS_EVENT_EXTRACTION_REPROCESSING_POLL_INTERVAL:1m}
+        initial-delay: ${CHAINNEWS_EVENT_EXTRACTION_REPROCESSING_INITIAL_DELAY:30s}
+        topic: ${CHAINNEWS_EVENT_EXTRACTION_REPROCESSING_TOPIC:article.reextraction-requested.v1}
+        consumer-name: ${CHAINNEWS_EVENT_EXTRACTION_REPROCESSING_CONSUMER:article-event-reextraction-v1}
+      reextraction-admin:
+        enabled: ${CHAINNEWS_EVENT_REEXTRACTION_ADMIN_ENABLED:false}
+        estimated-cost-per-article-usd: ${CHAINNEWS_EVENT_REEXTRACTION_COST_PER_ARTICLE_USD:0.005}
+        max-articles-per-request: ${CHAINNEWS_EVENT_REEXTRACTION_MAX_ARTICLES:1000}
+      messaging:
+        topic: ${CHAINNEWS_EVENT_EXTRACTION_TOPIC:${CHAINNEWS_OUTBOX_TOPIC:news.received}}
+        consumer-name: ${CHAINNEWS_EVENT_EXTRACTION_CONSUMER:article-event-extraction-v1}
+        retry-delay: ${CHAINNEWS_EVENT_EXTRACTION_RETRY_DELAY:5s}
+        dead-letter:
+          topic: ${CHAINNEWS_EVENT_EXTRACTION_DLT_TOPIC:}
+          max-attempts: ${CHAINNEWS_EVENT_EXTRACTION_MAX_ATTEMPTS:10}
+  ingestion:
+    manual-http-enabled: ${CHAINNEWS_INGESTION_MANUAL_HTTP_ENABLED:false}
+    publisher-content:
+      enabled: ${CHAINNEWS_PUBLISHER_CONTENT_ENABLED:true}
+      sources:
+        google-news: ${CHAINNEWS_GOOGLE_NEWS_PUBLISHER_CONTENT_ENABLED:${CHAINNEWS_PUBLISHER_CONTENT_ENABLED:true}}
+        gnews: ${CHAINNEWS_GNEWS_PUBLISHER_CONTENT_ENABLED:${CHAINNEWS_PUBLISHER_CONTENT_ENABLED:true}}
+    outbox:
+      enabled: ${CHAINNEWS_OUTBOX_ENABLED:true}
+      topic: ${CHAINNEWS_OUTBOX_TOPIC:news.received}
+      batch-size: ${CHAINNEWS_OUTBOX_BATCH_SIZE:50}
+      poll-interval: ${CHAINNEWS_OUTBOX_POLL_INTERVAL:1s}
+      initial-delay: ${CHAINNEWS_OUTBOX_INITIAL_DELAY:5s}
+      lock-duration: ${CHAINNEWS_OUTBOX_LOCK_DURATION:30s}
+      retry-delay: ${CHAINNEWS_OUTBOX_RETRY_DELAY:5s}
+      max-attempts: ${CHAINNEWS_OUTBOX_MAX_ATTEMPTS:10}
+      send-timeout: ${CHAINNEWS_OUTBOX_SEND_TIMEOUT:10s}
+      # Administrative mutation is opt-in and only accepts an exact DEAD event id.
+      requeue-enabled: ${CHAINNEWS_OUTBOX_REQUEUE_ENABLED:false}
+      # Deletes expired PUBLISHED/DEAD rows in bounded batches; PENDING/IN_PROGRESS are never deleted.
+      # Preserved aggregate types are read by events as an "already queued" ledger and are never deleted.
+      retention:
+        enabled: ${CHAINNEWS_OUTBOX_RETENTION_ENABLED:true}
+        published-retention: ${CHAINNEWS_OUTBOX_PUBLISHED_RETENTION:P14D}
+        dead-retention: ${CHAINNEWS_OUTBOX_DEAD_RETENTION:P90D}
+        preserved-aggregate-types: ${CHAINNEWS_OUTBOX_PRESERVED_AGGREGATE_TYPES:ARTICLE_EXTRACTION,EVENT_MENTION}
+        batch-size: ${CHAINNEWS_OUTBOX_RETENTION_BATCH_SIZE:500}
+        max-batches-per-run: ${CHAINNEWS_OUTBOX_RETENTION_MAX_BATCHES:20}
+        interval: ${CHAINNEWS_OUTBOX_RETENTION_INTERVAL:PT1H}
+    failure-retry:
+      max-attempts: ${CHAINNEWS_INGESTION_FAILURE_MAX_ATTEMPTS:3}
+    google-news-rss:
+      connect-timeout: ${CHAINNEWS_GOOGLE_NEWS_CONNECT_TIMEOUT:5s}
+      read-timeout: ${CHAINNEWS_GOOGLE_NEWS_READ_TIMEOUT:20s}
+      max-articles-per-run: ${CHAINNEWS_GOOGLE_NEWS_MAX_ARTICLES_PER_RUN:100}
+      request-interval: ${CHAINNEWS_GOOGLE_NEWS_REQUEST_INTERVAL:500ms}
+      max-attempts: ${CHAINNEWS_GOOGLE_NEWS_MAX_ATTEMPTS:3}
+      retry-delay: ${CHAINNEWS_GOOGLE_NEWS_RETRY_DELAY:2s}
+    gnews:
+      api-key: ${CHAINNEWS_GNEWS_API_KEY:}
+      max-articles: ${CHAINNEWS_GNEWS_MAX_ARTICLES:10}
+      max-requests-per-run: ${CHAINNEWS_GNEWS_MAX_REQUESTS_PER_RUN:20}
+      request-interval: ${CHAINNEWS_GNEWS_REQUEST_INTERVAL:2s}
+      max-retries: ${CHAINNEWS_GNEWS_MAX_RETRIES:3}
+      availability-delay: ${CHAINNEWS_GNEWS_AVAILABILITY_DELAY:12h}
+    sources:
+      google-news:
+        display-name: Google News RSS
+        adapter-type: GOOGLE_NEWS_RSS
+        available: ${CHAINNEWS_GOOGLE_NEWS_AVAILABLE:false}
+        polling:
+          enabled: ${CHAINNEWS_GOOGLE_NEWS_POLLING_ENABLED:false}
+          cron: "${CHAINNEWS_GOOGLE_NEWS_CRON:0 */15 * * * *}"
+          zone: ${CHAINNEWS_GOOGLE_NEWS_ZONE:Europe/Moscow}
+          queries:
+            - artificial intelligence
+            - bitcoin
+            - cybersecurity
+            - blockchain
+          language: ${CHAINNEWS_GOOGLE_NEWS_LANGUAGE:en}
+          country: ${CHAINNEWS_GOOGLE_NEWS_COUNTRY:US}
+      gnews:
+        display-name: GNews API
+        adapter-type: GNEWS_API
+        available: ${CHAINNEWS_GNEWS_AVAILABLE:false}
+        polling:
+          enabled: ${CHAINNEWS_GNEWS_POLLING_ENABLED:false}
+          cron: "${CHAINNEWS_GNEWS_CRON:0 0 3 * * *}"
+          zone: ${CHAINNEWS_GNEWS_ZONE:Europe/Moscow}
+          queries:
+            - ${CHAINNEWS_GNEWS_QUERY:artificial intelligence}
+          language: ${CHAINNEWS_GNEWS_LANGUAGE:en}
+          country: ${CHAINNEWS_GNEWS_COUNTRY:US}

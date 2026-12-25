@@ -1,0 +1,35 @@
+package dev.vlfors.chainnews.events.candidatefacts;
+
+/** Entity roles understood by candidate-entity-policy-v1. */
+public enum CandidateEntityRole {
+    BUYER,
+    SELLER,
+    TARGET,
+    ORGANIZATION,
+    INVESTOR,
+    RECIPIENT,
+    COMPANY,
+    ISSUER,
+    ASSET,
+    AWARDER,
+    CONTRACTOR,
+    RATING_AGENCY,
+    RATED_ENTITY,
+    EXECUTIVE,
+    WORKFORCE,
+    AUTHORITY,
+    SUBJECT,
+    OPERATOR,
+    FACILITY,
+    LOCATION,
+    DEVELOPER,
+    PRODUCT,
+    SERVICE,
+    ADOPTER,
+    RESEARCHER,
+    ATTACKER,
+    PLAINTIFF,
+    DEFENDANT,
+    AFFECTED_PARTY,
+    VEHICLE
+}

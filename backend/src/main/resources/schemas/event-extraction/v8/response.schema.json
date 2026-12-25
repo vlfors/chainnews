@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chainnews.dev/schemas/event-extraction/v8/response.schema.json",
+  "title": "Open event-only extraction response v8",
+  "description": "The root envelope is strict. Mention and ledger elements are decoded and validated independently so one malformed element cannot erase valid neighbours.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "eventMentions": {
+      "type": "array",
+      "items": {}
+    },
+    "coverageLedger": {
+      "type": "array",
+      "items": {}
+    },
+    "relationClaims": {
+      "type": "array",
+      "items": {"type": "object"}
+    }
+  },
+  "required": ["eventMentions"]
+}

@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chainnews.dev/schemas/event-extraction/v1/response.schema.json",
+  "title": "Event extraction response v1",
+  "description": "Zero or more source-bound event mention drafts extracted from one article.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "segmentId": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "evidenceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "segmentId": {
+          "$ref": "#/$defs/segmentId"
+        }
+      },
+      "required": ["segmentId"]
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "segmentId": {
+          "$ref": "#/$defs/segmentId"
+        }
+      },
+      "required": ["text", "segmentId"]
+    },
+    "argument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "BUYER",
+            "SELLER",
+            "TARGET",
+            "INVESTOR",
+            "RECIPIENT",
+            "COMPANY",
+            "ISSUER",
+            "ASSET",
+            "AUTHORITY",
+            "SUBJECT",
+            "OPERATOR",
+            "FACILITY",
+            "LOCATION",
+            "DEVELOPER",
+            "PRODUCT",
+            "SERVICE",
+            "ATTACKER",
+            "AFFECTED_PARTY",
+            "VEHICLE"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "segmentId": {
+          "$ref": "#/$defs/segmentId"
+        }
+      },
+      "required": ["role", "value", "segmentId"]
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "type": ["string", "null"]
+        },
+        "start": {
+          "type": ["string", "null"]
+        },
+        "end": {
+          "type": ["string", "null"]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "EXACT",
+            "APPROXIMATE",
+            "INTERVAL",
+            "UNKNOWN"
+          ]
+        },
+        "granularity": {
+          "type": "string",
+          "enum": [
+            "INSTANT",
+            "DAY",
+            "MONTH",
+            "YEAR",
+            "UNKNOWN"
+          ]
+        },
+        "segmentId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/segmentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expression",
+        "kind",
+        "granularity",
+        "start",
+        "end",
+        "segmentId"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expression": {
+                "type": "null"
+              },
+              "granularity": {
+                "const": "UNKNOWN"
+              },
+              "start": {
+                "type": "null"
+              },
+              "end": {
+                "type": "null"
+              },
+              "segmentId": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "expression": {
+                "type": "string",
+                "minLength": 1
+              },
+              "segmentId": {
+                "$ref": "#/$defs/segmentId"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "EXACT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "granularity": {
+                "enum": ["INSTANT", "DAY", "MONTH", "YEAR"]
+              },
+              "start": {
+                "type": "string",
+                "minLength": 1
+              },
+              "end": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "INTERVAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "granularity": {
+                "enum": ["INSTANT", "DAY", "MONTH", "YEAR"]
+              },
+              "start": {
+                "type": "string",
+                "minLength": 1
+              },
+              "end": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "APPROXIMATE"
+              },
+              "granularity": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "start": {
+                "type": "null"
+              },
+              "end": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "eventMentions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "ACQUISITION",
+              "FUNDING",
+              "FINANCIAL_RESULTS",
+              "SECURITIES_OFFERING",
+              "MARKET_MOVEMENT",
+              "BANKRUPTCY",
+              "REGULATORY_INVESTIGATION",
+              "FACILITY_CLOSURE",
+              "TECHNOLOGY_RELEASE",
+              "SERVICE_OUTAGE",
+              "CYBER_ATTACK",
+              "DATA_BREACH",
+              "NATURAL_DISASTER",
+              "ACCIDENT",
+              "FIRE",
+              "EXPLOSION",
+              "EVACUATION",
+              "PUBLIC_HEALTH_EMERGENCY"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "OCCURRED",
+              "ONGOING",
+              "PLANNED",
+              "POSSIBLE",
+              "DENIED"
+            ]
+          },
+          "trigger": {
+            "$ref": "#/$defs/trigger"
+          },
+          "arguments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/argument"
+            }
+          },
+          "time": {
+            "$ref": "#/$defs/time"
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "statement",
+          "modality",
+          "arguments",
+          "time",
+          "evidence"
+        ]
+      }
+    }
+  },
+  "required": ["eventMentions"]
+}

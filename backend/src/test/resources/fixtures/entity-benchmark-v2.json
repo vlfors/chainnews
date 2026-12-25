@@ -1,0 +1,488 @@
+{
+  "version": "entity-benchmark-v2",
+  "createdAt": "2026-11-10",
+  "notice": "REL-33 / RFC ENTITY ENT-02. Deterministic gold set for mention -> entity resolution against the shipped catalog (application.yaml); no LLM calls. expect: catalog entity {type, name}, or NEW (must not resolve to any catalog entity). knownIssue: the case is wrong today on purpose of documentation; the test requires exactly these cases to fail. v2 (REL-38): Google is its own organisation (SUBSIDIARY_OF Alphabet), tickers resolve through typed identifiers.",
+  "cases": [
+    {
+      "id": "E01",
+      "category": "catalog-exact",
+      "role": "COMPANY",
+      "value": "Microsoft",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "Microsoft"
+      }
+    },
+    {
+      "id": "E02",
+      "category": "catalog-exact",
+      "role": "AUTHORITY",
+      "value": "SEC",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "SEC"
+      }
+    },
+    {
+      "id": "E03",
+      "category": "catalog-alias",
+      "role": "AUTHORITY",
+      "value": "Securities and Exchange Commission",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "SEC"
+      }
+    },
+    {
+      "id": "E04",
+      "category": "catalog-alias",
+      "role": "AUTHORITY",
+      "value": "the Federal Reserve",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "The Fed"
+      }
+    },
+    {
+      "id": "E05",
+      "category": "catalog-alias",
+      "role": "ASSET",
+      "value": "BTC",
+      "expect": {
+        "type": "ASSET",
+        "name": "Bitcoin"
+      }
+    },
+    {
+      "id": "E06",
+      "category": "catalog-case",
+      "role": "ASSET",
+      "value": "bitcoin",
+      "expect": {
+        "type": "ASSET",
+        "name": "Bitcoin"
+      }
+    },
+    {
+      "id": "E07",
+      "category": "catalog-alias",
+      "role": "COMPANY",
+      "value": "NVIDIA Corporation",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "NVIDIA"
+      }
+    },
+    {
+      "id": "E10",
+      "category": "issuer-security",
+      "role": "ASSET",
+      "value": "Microsoft stock",
+      "expect": {
+        "type": "ASSET",
+        "name": "Microsoft stock"
+      }
+    },
+    {
+      "id": "E11",
+      "category": "issuer-security",
+      "role": "ASSET",
+      "value": "Microsoft shares",
+      "expect": {
+        "type": "ASSET",
+        "name": "Microsoft stock"
+      }
+    },
+    {
+      "id": "E12",
+      "category": "issuer-security",
+      "role": "ASSET",
+      "value": "shares of Microsoft",
+      "expect": {
+        "type": "ASSET",
+        "name": "Microsoft stock"
+      }
+    },
+    {
+      "id": "E13",
+      "category": "issuer-security",
+      "role": "ASSET",
+      "value": "MSFT",
+      "expect": {
+        "type": "ASSET",
+        "name": "Microsoft stock"
+      }
+    },
+    {
+      "id": "E14",
+      "category": "issuer-security",
+      "role": "ASSET",
+      "value": "NVDA",
+      "expect": {
+        "type": "ASSET",
+        "name": "NVIDIA"
+      }
+    },
+    {
+      "id": "E15",
+      "category": "issuer-security",
+      "role": "ASSET",
+      "value": "MARA Holdings stock",
+      "expect": {
+        "type": "ASSET",
+        "name": "MARA Holdings"
+      }
+    },
+    {
+      "id": "E16",
+      "category": "issuer-security",
+      "role": "ASSET",
+      "value": "Riot Platforms shares",
+      "expect": {
+        "type": "ASSET",
+        "name": "Riot Platforms"
+      }
+    },
+    {
+      "id": "E17",
+      "category": "issuer-security-tie",
+      "role": "BUYER",
+      "value": "Strategy",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "Strategy"
+      }
+    },
+    {
+      "id": "E18",
+      "category": "issuer-security-tie",
+      "role": "ASSET",
+      "value": "Strategy",
+      "expect": {
+        "type": "ASSET",
+        "name": "Strategy"
+      }
+    },
+    {
+      "id": "E19",
+      "category": "issuer-security-tie",
+      "role": "COMPANY",
+      "value": "Riot",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "Riot"
+      }
+    },
+    {
+      "id": "E20",
+      "category": "issuer-security-tie",
+      "role": "ASSET",
+      "value": "Riot",
+      "expect": {
+        "type": "ASSET",
+        "name": "Riot Platforms"
+      }
+    },
+    {
+      "id": "E30",
+      "category": "fund-underlying",
+      "role": "SUBJECT",
+      "value": "spot Ethereum exchange-traded funds",
+      "expect": {
+        "type": "PRODUCT",
+        "name": "Ethereum ETF"
+      }
+    },
+    {
+      "id": "E31",
+      "category": "fund-underlying",
+      "role": "SUBJECT",
+      "value": "spot Bitcoin ETFs",
+      "expect": {
+        "type": "PRODUCT",
+        "name": "Bitcoin ETF"
+      }
+    },
+    {
+      "id": "E32",
+      "category": "fund-underlying",
+      "role": "ASSET",
+      "value": "Ethereum",
+      "expect": {
+        "type": "ASSET",
+        "name": "Ethereum"
+      }
+    },
+    {
+      "id": "E40",
+      "category": "first-mention",
+      "role": "BUYER",
+      "value": "Anthropic",
+      "expect": "NEW"
+    },
+    {
+      "id": "E41",
+      "category": "first-mention",
+      "role": "EXECUTIVE",
+      "value": "Laura Chen",
+      "expect": "NEW"
+    },
+    {
+      "id": "E42",
+      "category": "homonym",
+      "role": "COMPANY",
+      "value": "Apple",
+      "expect": "NEW"
+    },
+    {
+      "id": "E43",
+      "category": "similar-name",
+      "role": "COMPANY",
+      "value": "Meta",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "Meta Platforms"
+      }
+    },
+    {
+      "id": "E44",
+      "category": "similar-name",
+      "role": "COMPANY",
+      "value": "Metaplanet",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "Metaplanet"
+      }
+    },
+    {
+      "id": "E45",
+      "category": "related-not-same",
+      "role": "COMPANY",
+      "value": "Google",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "Google"
+      }
+    },
+    {
+      "id": "E46",
+      "category": "rename",
+      "role": "COMPANY",
+      "value": "Facebook",
+      "expect": "NEW"
+    },
+    {
+      "id": "E47",
+      "category": "wrapped-token",
+      "role": "ASSET",
+      "value": "Wrapped Ether",
+      "expect": "NEW"
+    },
+    {
+      "id": "E48",
+      "category": "wrapped-token",
+      "role": "ASSET",
+      "value": "WETH",
+      "expect": "NEW"
+    },
+    {
+      "id": "E49",
+      "category": "false-alias",
+      "role": "ASSET",
+      "value": "Bitcoin Cash",
+      "expect": "NEW"
+    },
+    {
+      "id": "E50",
+      "category": "false-alias",
+      "role": "ASSET",
+      "value": "Ethereum Classic",
+      "expect": "NEW"
+    },
+    {
+      "id": "E51",
+      "category": "false-alias",
+      "role": "ASSET",
+      "value": "BNB Chain",
+      "expect": "NEW"
+    },
+    {
+      "id": "E52",
+      "category": "ticker-collision",
+      "role": "ASSET",
+      "value": "META",
+      "expect": "NEW",
+      "note": "ticker of Meta Platforms, not in the catalog; must not fall to Metaplanet"
+    },
+    {
+      "id": "E60",
+      "category": "generic-word",
+      "role": "COMPANY",
+      "value": "the company",
+      "expect": "NEW",
+      "generic": true
+    },
+    {
+      "id": "E61",
+      "category": "generic-word",
+      "role": "AFFECTED_PARTY",
+      "value": "investors",
+      "expect": "NEW",
+      "generic": true
+    },
+    {
+      "id": "E62",
+      "category": "generic-word",
+      "role": "RATED_ENTITY",
+      "value": "the shares",
+      "expect": "NEW",
+      "generic": true
+    },
+    {
+      "id": "E53",
+      "category": "identifier",
+      "role": "ASSET",
+      "value": "NASDAQ:NVDA",
+      "expect": {
+        "type": "ASSET",
+        "name": "NVIDIA"
+      }
+    },
+    {
+      "id": "E54",
+      "category": "identifier",
+      "role": "ASSET",
+      "value": "(NASDAQ: MSTR)",
+      "expect": {
+        "type": "ASSET",
+        "name": "Strategy"
+      }
+    },
+    {
+      "id": "E55",
+      "category": "identifier",
+      "role": "ASSET",
+      "value": "MARA",
+      "expect": {
+        "type": "ASSET",
+        "name": "MARA Holdings"
+      }
+    },
+    {
+      "id": "E56",
+      "category": "identifier-vs-alias",
+      "role": "COMPANY",
+      "value": "MARA",
+      "expect": {
+        "type": "ORGANIZATION",
+        "name": "MARA Holdings"
+      }
+    },
+    {
+      "id": "E57",
+      "category": "identifier",
+      "role": "ASSET",
+      "value": "NYSE:NVDA",
+      "expect": "NEW",
+      "note": "NVDA is registered on NASDAQ only"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G01",
+      "a": {
+        "type": "ORGANIZATION",
+        "name": "Microsoft"
+      },
+      "b": {
+        "type": "ASSET",
+        "name": "Microsoft stock"
+      },
+      "sameGroup": true
+    },
+    {
+      "id": "G02",
+      "a": {
+        "type": "ORGANIZATION",
+        "name": "NVIDIA"
+      },
+      "b": {
+        "type": "ASSET",
+        "name": "NVIDIA"
+      },
+      "sameGroup": true
+    },
+    {
+      "id": "G03",
+      "a": {
+        "type": "ASSET",
+        "name": "Ethereum"
+      },
+      "b": {
+        "type": "PRODUCT",
+        "name": "Ethereum ETF"
+      },
+      "sameGroup": true
+    },
+    {
+      "id": "G04",
+      "a": {
+        "type": "ORGANIZATION",
+        "name": "Riot"
+      },
+      "b": {
+        "type": "ASSET",
+        "name": "Riot Platforms"
+      },
+      "sameGroup": true
+    },
+    {
+      "id": "G05",
+      "a": {
+        "type": "ORGANIZATION",
+        "name": "Microsoft"
+      },
+      "b": {
+        "type": "ASSET",
+        "name": "NVIDIA"
+      },
+      "sameGroup": false
+    },
+    {
+      "id": "G06",
+      "a": {
+        "type": "ASSET",
+        "name": "Bitcoin"
+      },
+      "b": {
+        "type": "PRODUCT",
+        "name": "Ethereum ETF"
+      },
+      "sameGroup": false
+    },
+    {
+      "id": "G07",
+      "a": {
+        "type": "ORGANIZATION",
+        "name": "Meta Platforms"
+      },
+      "b": {
+        "type": "ORGANIZATION",
+        "name": "Metaplanet"
+      },
+      "sameGroup": false
+    },
+    {
+      "id": "G08",
+      "a": {
+        "type": "ORGANIZATION",
+        "name": "Google"
+      },
+      "b": {
+        "type": "ORGANIZATION",
+        "name": "Alphabet"
+      },
+      "sameGroup": true
+    }
+  ]
+}

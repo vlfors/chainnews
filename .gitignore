@@ -1,0 +1,84 @@
+# Build output and local caches
+**/.gradle/
+**/build/
+**/out/
+**/bin/
+
+# IDE and editor metadata
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+
+# Local configuration and generated files
+.env
+.env.*
+!.env.example
+*.class
+*.log
+.DS_Store
+.claude
+/.mcp.json
+/tmp/
+
+# Local articles, test reports, and project planning documents
+/articles/
+/doc/
+/RFC/
+/RFC ENTITY/
+/RFC ORDER/
+/BACKLOG.md
+/reporting test/
+/RELEASE_PLAN.md
+/PAIR_DISCOVERY_DECISION_TREE.md
+
+# Archived publisher text stays local. Integration tests use synthetic fixtures.
+/backend/src/integrationTest/resources/episode-reference-articles.json
+/backend/src/integrationTest/resources/anthropic-release-assessment.json
+
+# Keep local drafts out of the public documentation.
+/backend/docs/README.md
+/backend/docs/architecture-causality-pipeline-guide.md
+/backend/docs/candidates-implementation-report.md
+/backend/docs/candidates-specification.md
+/backend/docs/candidates-tasks.md
+/backend/docs/causality-engine-v2-concept.md
+/backend/docs/causality-engine-v3-evidence-lifecycle.md
+/backend/docs/causality-implementation-report.md
+/backend/docs/causality-model-escalation.md
+/backend/docs/causality-rc11-remediation.md
+/backend/docs/causality-relation-claims-specification.md
+/backend/docs/causality-relation-computation-theory.md
+/backend/docs/causality-specification.md
+/backend/docs/causality-tasks.md
+/backend/docs/causality-theory.md
+/backend/docs/events-boundary.md
+/backend/docs/events-extraction-audit.md
+/backend/docs/events-extraction-model-guidance.md
+/backend/docs/events-extraction-model-instructions.md
+/backend/docs/events-mention-embedding.md
+/backend/docs/events-new-topic-and-entity-lifecycle.md
+/backend/docs/events-resolution-contracts-v1.md
+/backend/docs/events-resolution-mvp-audit.md
+/backend/docs/events-retrieval-concurrency.md
+/backend/docs/foundation-stack-validation-protocol.md
+/backend/docs/graph-implementation-report.md
+/backend/docs/graph-specification.md
+/backend/docs/graph-tasks.md
+/backend/docs/ingestion-database-schema.md
+/backend/docs/models-integration-options.md
+/backend/docs/models-integration-requirements.md
+/backend/docs/models-openrouter-smoke-test.md
+/backend/docs/models-spring-ai-integration-adr.md
+/backend/docs/providers-news-and-model-contracts.md
+/backend/docs/query-specification.md
+/backend/docs/query-tasks.md
+/backend/docs/validation-implementation-report.md
+/backend/docs/validation-specification.md
+/backend/docs/validation-tasks.md

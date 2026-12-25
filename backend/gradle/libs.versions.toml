@@ -1,0 +1,57 @@
+[versions]
+java = "25"
+spring-boot = "4.1.1"
+spring-modulith = "2.1.1"
+testcontainers = "2.0.5"
+archunit = "1.4.2"
+rome = "2.1.0"
+jsoup = "1.23.2"
+networknt-json-schema-validator = "3.0.8"
+spring-ai = "2.0.1"
+
+[libraries]
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-boot-starter-jdbc = { module = "org.springframework.boot:spring-boot-starter-jdbc" }
+spring-boot-starter-kafka = { module = "org.springframework.boot:spring-boot-starter-kafka" }
+spring-boot-starter-neo4j = { module = "org.springframework.boot:spring-boot-starter-neo4j" }
+spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway"}
+
+
+spring-boot-starter-actuator-test = { module = "org.springframework.boot:spring-boot-starter-actuator-test" }
+spring-boot-starter-jdbc-test = { module = "org.springframework.boot:spring-boot-starter-jdbc-test" }
+spring-boot-starter-kafka-test = { module = "org.springframework.boot:spring-boot-starter-kafka-test" }
+spring-boot-starter-neo4j-test = { module = "org.springframework.boot:spring-boot-starter-neo4j-test" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
+spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-testcontainers" }
+
+spring-modulith-bom = { module = "org.springframework.modulith:spring-modulith-bom", version.ref = "spring-modulith" }
+spring-modulith-starter-core = { module = "org.springframework.modulith:spring-modulith-starter-core" }
+spring-modulith-starter-test = { module = "org.springframework.modulith:spring-modulith-starter-test" }
+
+
+flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql"}
+
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
+
+rome = { module = "com.rometools:rome", version.ref = "rome" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+networknt-json-schema-validator = { module = "com.networknt:json-schema-validator", version.ref = "networknt-json-schema-validator" }
+spring-ai-bom = { module = "org.springframework.ai:spring-ai-bom", version.ref = "spring-ai" }
+spring-ai-model = { module = "org.springframework.ai:spring-ai-model" }
+spring-ai-ollama = { module = "org.springframework.ai:spring-ai-ollama" }
+spring-ai-openai = { module = "org.springframework.ai:spring-ai-openai" }
+
+postgresql = { module = "org.postgresql:postgresql" }
+micrometer-registry-prometheus = { module = "io.micrometer:micrometer-registry-prometheus" }
+
+testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
+testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter" }
+testcontainers-kafka = { module = "org.testcontainers:testcontainers-kafka" }
+testcontainers-neo4j = { module = "org.testcontainers:testcontainers-neo4j" }
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

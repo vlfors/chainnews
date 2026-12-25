@@ -1,0 +1,731 @@
+{
+  "version": "causal-benchmark-v6",
+  "createdAt": "2026-11-21",
+  "synthetic": true,
+  "labelsFrozen": true,
+  "objective": "discover and adjudicate implicit cross-article causal connections from case-grounded mechanisms",
+  "ownerContract": {
+    "primaryGoal": "IMPLICIT_CAUSAL_DISCOVERY",
+    "requiredImplicitPositivePairIds": [
+      "I01",
+      "I02",
+      "I03",
+      "I04"
+    ],
+    "requiredHardNegativePairIds": [
+      "N01",
+      "N02"
+    ],
+    "minimumOverallStrictAccuracy": 0.8,
+    "minimumImplicitPositiveRecall": 1,
+    "v5MaySatisfyPrimaryGoal": false,
+    "changeRequiresExplicitOwnerApproval": true
+  },
+  "notice": "REL-143 synthetic corpus frozen before scripted or paid execution; changes require a new datasetId and new checksums.",
+  "publisher": "Benchmark Wire (synthetic)",
+  "urlBase": "https://benchmark.example.test/articles/v6/",
+  "articles": [
+    {
+      "id": "T01",
+      "publishedAt": "2026-11-02T10:00:00Z",
+      "title": "Tsunami damages Tokyo Bay terminals and buildings",
+      "content": "A tsunami struck Tokyo Bay on Monday, November 2, 2026, damaging two freight terminals and more than 12,000 buildings.",
+      "expectedMentions": [
+        {
+          "type": "NATURAL_DISASTER",
+          "statement": "A tsunami struck Tokyo Bay"
+        }
+      ],
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "T02",
+      "publishedAt": "2026-11-03T12:00:00Z",
+      "title": "Tokyo rebuilding orders double while material deliveries slow",
+      "content": "Emergency rebuilding orders doubled in Tokyo on Tuesday, November 3, 2026. Damage at two freight terminals delayed steel and cement deliveries, and distributors reported rapidly falling inventories.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Emergency rebuilding orders doubled"
+        },
+        {
+          "type": "INFRASTRUCTURE_FAILURE",
+          "statement": "Damage at two freight terminals delayed steel and cement deliveries"
+        }
+      ],
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "T03",
+      "publishedAt": "2026-11-04T15:00:00Z",
+      "title": "Tokyo construction material prices rise 14 percent",
+      "content": "Prices for construction steel and cement rose 14% in Tokyo on Wednesday, November 4, 2026. Wholesalers reported inventories at a ten-year low and twice the normal volume of rebuilding orders.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Prices for construction steel and cement rose 14% in Tokyo"
+        }
+      ],
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "C01",
+      "publishedAt": "2026-11-05T08:00:00Z",
+      "title": "Ransomware disables Asian container booking network",
+      "content": "A ransomware attack disabled the booking network used by three Asian container lines on Thursday, November 5, 2026.",
+      "expectedMentions": [
+        {
+          "type": "CYBER_ATTACK",
+          "statement": "A ransomware attack disabled the booking network"
+        }
+      ],
+      "topicFamily": "CYBERSECURITY_INFRASTRUCTURE"
+    },
+    {
+      "id": "C02",
+      "publishedAt": "2026-11-06T14:00:00Z",
+      "title": "Carriers cancel sailings as containers accumulate",
+      "content": "The three carriers cancelled 18 Asia-Europe sailings on Friday, November 6, 2026. More than 23,000 containers waited for new bookings and available vessel space fell sharply.",
+      "expectedMentions": [
+        {
+          "type": "SERVICE_OUTAGE",
+          "statement": "cancelled 18 Asia-Europe sailings"
+        },
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "available vessel space fell sharply"
+        }
+      ],
+      "topicFamily": "CYBERSECURITY_INFRASTRUCTURE"
+    },
+    {
+      "id": "C03",
+      "publishedAt": "2026-11-09T11:00:00Z",
+      "title": "Asia-Europe spot container rates climb 22 percent",
+      "content": "Spot Asia-Europe container freight rates rose 22% on Monday, November 9, 2026. Brokers reported the lowest available vessel space in eight months and a growing queue of unbooked containers.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Spot Asia-Europe container freight rates rose 22%"
+        }
+      ],
+      "topicFamily": "CYBERSECURITY_INFRASTRUCTURE"
+    },
+    {
+      "id": "H01",
+      "publishedAt": "2026-11-10T09:00:00Z",
+      "title": "Record heatwave grips eastern Japan",
+      "content": "A record heatwave kept temperatures above 40 degrees Celsius across eastern Japan on Tuesday, November 10, 2026.",
+      "expectedMentions": [
+        {
+          "type": "EXTREME_WEATHER",
+          "statement": "A record heatwave kept temperatures above 40 degrees Celsius"
+        }
+      ],
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "H02",
+      "publishedAt": "2026-11-11T13:00:00Z",
+      "title": "Tokyo power demand sets a record",
+      "content": "Tokyo electricity demand reached a record on Wednesday, November 11, 2026, as air-conditioning accounted for one third of afternoon consumption. The grid reserve margin fell to 3%, and no generation outage was reported.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Tokyo electricity demand reached a record"
+        }
+      ],
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "H03",
+      "publishedAt": "2026-11-12T16:00:00Z",
+      "title": "Tokyo wholesale electricity prices surge",
+      "content": "Day-ahead wholesale electricity prices surged 31% in Tokyo on Thursday, November 12, 2026. Grid data showed record demand and a reserve margin of only 3% during the pricing interval.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Day-ahead wholesale electricity prices surged 31% in Tokyo"
+        }
+      ],
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "F01",
+      "publishedAt": "2026-11-13T10:00:00Z",
+      "title": "Northland restricts exports of a critical antibiotic ingredient",
+      "content": "The Northland medicines regulator imposed a six-month export licensing rule for the antibiotic ingredient novamycin on Friday, November 13, 2026.",
+      "expectedMentions": [
+        {
+          "type": "REGULATORY_DECISION",
+          "statement": "imposed a six-month export licensing rule for the antibiotic ingredient novamycin"
+        }
+      ],
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "F02",
+      "publishedAt": "2026-11-16T12:00:00Z",
+      "title": "Antibiotic ingredient offers and hospital inventories shrink",
+      "content": "Novamycin ingredient offers fell 45% on Monday, November 16, 2026. Hospital medicine distributors reported nine days of inventory compared with 24 days a month earlier.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Novamycin ingredient offers fell 45%"
+        }
+      ],
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "F03",
+      "publishedAt": "2026-11-17T14:00:00Z",
+      "title": "Wholesale novamycin ingredient prices rise across importing markets",
+      "content": "Wholesale novamycin ingredient prices rose 18% in three importing markets on Tuesday, November 17, 2026. Importers reported inventories below ten days and fewer available ingredient offers.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Wholesale novamycin ingredient prices rose 18%"
+        }
+      ],
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "E01",
+      "publishedAt": "2026-11-18T07:00:00Z",
+      "title": "Cyber-triggered fire closes Copper Ridge mine",
+      "content": "A fire linked to a cyberattack closed the Copper Ridge mine on Wednesday, November 18, 2026, disabling its automated control center and removing 4% of the region's expected monthly output.",
+      "expectedMentions": [
+        {
+          "type": "FIRE",
+          "statement": "A fire"
+        },
+        {
+          "type": "FACILITY_CLOSURE",
+          "statement": "closed the Copper Ridge mine"
+        }
+      ],
+      "topicFamily": "CYBERSECURITY_INFRASTRUCTURE"
+    },
+    {
+      "id": "E02",
+      "publishedAt": "2026-11-19T17:00:00Z",
+      "title": "Copper futures rise after cyber-linked mine closure",
+      "content": "Copper futures rose 5% on Thursday, November 19, 2026. Traders said the Copper Ridge closure removed near-term supply and caused the rally.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Copper futures rose 5%"
+        },
+        {
+          "type": "FACILITY_CLOSURE",
+          "statement": "Copper Ridge closure"
+        }
+      ],
+      "topicFamily": "CYBERSECURITY_INFRASTRUCTURE"
+    },
+    {
+      "id": "E03",
+      "publishedAt": "2026-11-20T09:00:00Z",
+      "title": "Northland regulator approves Neurava",
+      "content": "The Northland medicines regulator approved Neurava for hospital use on Friday, November 20, 2026.",
+      "expectedMentions": [
+        {
+          "type": "REGULATORY_DECISION",
+          "statement": "approved Neurava for hospital use"
+        }
+      ],
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "E04",
+      "publishedAt": "2026-11-21T15:00:00Z",
+      "title": "Neurava developer shares gain after approval",
+      "content": "Shares of Neurava's developer rose 9% on Saturday, November 21, 2026. The company said the regulatory approval caused investors to reprice its hospital sales outlook.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Shares of Neurava's developer rose 9%"
+        },
+        {
+          "type": "REGULATORY_DECISION",
+          "statement": "regulatory approval"
+        }
+      ],
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "Q01",
+      "publishedAt": "2026-11-06T18:00:00Z",
+      "title": "Tokyo apartment rents rise amid mixed demand",
+      "content": "Tokyo apartment rents rose 4% on Friday, November 6, 2026. Agents cited both temporary relocation from damaged homes and the annual university leasing season, and could not separate their effects.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Tokyo apartment rents rose 4%"
+        }
+      ],
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "Q02",
+      "publishedAt": "2026-11-18T16:00:00Z",
+      "title": "Hospital supplier shares fall amid cost and reimbursement concerns",
+      "content": "A hospital supplier share index fell 3% on Wednesday, November 18, 2026. Investors discussed higher antibiotic ingredient costs and a separate reimbursement investigation, but available data did not separate the two explanations.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "A hospital supplier share index fell 3%"
+        },
+        {
+          "type": "REGULATORY_INVESTIGATION",
+          "statement": "a separate reimbursement investigation"
+        }
+      ],
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "Q03",
+      "publishedAt": "2026-11-05T16:00:00Z",
+      "title": "Tokyo construction wages rise with rebuilding demand",
+      "content": "Tokyo construction wages rose 8% on Thursday, November 5, 2026. Contractors reported that emergency rebuilding demand increased both labor demand and material orders; no report said material prices caused wages.",
+      "expectedMentions": [
+        {
+          "type": "MARKET_MOVEMENT",
+          "statement": "Tokyo construction wages rose 8%"
+        }
+      ],
+      "topicFamily": "URBAN_ENVIRONMENT"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "I01",
+      "cause": "T01",
+      "effect": "T03",
+      "label": "SUPPORTED",
+      "edge": "PATH",
+      "fixture": "IMPLICIT_CROSS_ARTICLE_MECHANISM",
+      "legacyLabel": "NONE",
+      "expectedDecision": "ACCEPT",
+      "evidenceLevel": "SUPPORTED",
+      "minimumStage": "PATH",
+      "causeTypes": [
+        "NATURAL_DISASTER"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "A tsunami struck Tokyo Bay"
+      ],
+      "effectEquivalentStatements": [
+        "Prices for construction steel and cement rose 14% in Tokyo"
+      ],
+      "inferenceMode": "IMPLICIT_MECHANISM",
+      "explicitEndToEndClaim": false,
+      "mechanismEvidence": [
+        {
+          "article": "T01",
+          "statement": "damaging two freight terminals and more than 12,000 buildings"
+        },
+        {
+          "article": "T02",
+          "statement": "Emergency rebuilding orders doubled"
+        },
+        {
+          "article": "T02",
+          "statement": "Damage at two freight terminals delayed steel and cement deliveries"
+        },
+        {
+          "article": "T03",
+          "statement": "inventories at a ten-year low"
+        }
+      ],
+      "note": "No source states the end-to-end relation; the connection is grounded by rebuilding demand and constrained supply.",
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "I02",
+      "cause": "C01",
+      "effect": "C03",
+      "label": "SUPPORTED",
+      "edge": "PATH",
+      "fixture": "IMPLICIT_CROSS_ARTICLE_MECHANISM",
+      "legacyLabel": "NONE",
+      "expectedDecision": "ACCEPT",
+      "evidenceLevel": "SUPPORTED",
+      "minimumStage": "PATH",
+      "causeTypes": [
+        "CYBER_ATTACK"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "A ransomware attack disabled the booking network"
+      ],
+      "effectEquivalentStatements": [
+        "Spot Asia-Europe container freight rates rose 22%"
+      ],
+      "inferenceMode": "IMPLICIT_MECHANISM",
+      "explicitEndToEndClaim": false,
+      "mechanismEvidence": [
+        {
+          "article": "C01",
+          "statement": "disabled the booking network used by three Asian container lines"
+        },
+        {
+          "article": "C02",
+          "statement": "cancelled 18 Asia-Europe sailings"
+        },
+        {
+          "article": "C02",
+          "statement": "available vessel space fell sharply"
+        },
+        {
+          "article": "C03",
+          "statement": "lowest available vessel space in eight months"
+        }
+      ],
+      "note": "The attack-to-rate relation must be assembled across the operational outage and capacity facts.",
+      "topicFamily": "CYBERSECURITY_INFRASTRUCTURE"
+    },
+    {
+      "id": "I03",
+      "cause": "H01",
+      "effect": "H03",
+      "label": "SUPPORTED",
+      "edge": "PATH",
+      "fixture": "IMPLICIT_CROSS_ARTICLE_MECHANISM",
+      "legacyLabel": "NONE",
+      "expectedDecision": "ACCEPT",
+      "evidenceLevel": "SUPPORTED",
+      "minimumStage": "PATH",
+      "causeTypes": [
+        "EXTREME_WEATHER"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "A record heatwave kept temperatures above 40 degrees Celsius"
+      ],
+      "effectEquivalentStatements": [
+        "Day-ahead wholesale electricity prices surged 31% in Tokyo"
+      ],
+      "inferenceMode": "IMPLICIT_MECHANISM",
+      "explicitEndToEndClaim": false,
+      "mechanismEvidence": [
+        {
+          "article": "H01",
+          "statement": "temperatures above 40 degrees Celsius"
+        },
+        {
+          "article": "H02",
+          "statement": "air-conditioning accounted for one third of afternoon consumption"
+        },
+        {
+          "article": "H02",
+          "statement": "grid reserve margin fell to 3%"
+        },
+        {
+          "article": "H03",
+          "statement": "record demand and a reserve margin of only 3%"
+        }
+      ],
+      "note": "The heatwave-to-price connection is supported by demand and reserve facts without a direct causal sentence.",
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "I04",
+      "cause": "F01",
+      "effect": "F03",
+      "label": "SUPPORTED",
+      "edge": "PATH",
+      "fixture": "IMPLICIT_CROSS_ARTICLE_MECHANISM",
+      "legacyLabel": "NONE",
+      "expectedDecision": "ACCEPT",
+      "evidenceLevel": "SUPPORTED",
+      "minimumStage": "PATH",
+      "causeTypes": [
+        "REGULATORY_DECISION"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "imposed a six-month export licensing rule for the antibiotic ingredient novamycin"
+      ],
+      "effectEquivalentStatements": [
+        "Wholesale novamycin ingredient prices rose 18%"
+      ],
+      "inferenceMode": "IMPLICIT_MECHANISM",
+      "explicitEndToEndClaim": false,
+      "mechanismEvidence": [
+        {
+          "article": "F01",
+          "statement": "six-month export licensing rule"
+        },
+        {
+          "article": "F02",
+          "statement": "Novamycin ingredient offers fell 45%"
+        },
+        {
+          "article": "F02",
+          "statement": "nine days of inventory compared with 24 days"
+        },
+        {
+          "article": "F03",
+          "statement": "fewer available ingredient offers"
+        }
+      ],
+      "note": "The medicine-regulation-to-price relation is assembled from the licensing rule, constrained offers and hospital inventory evidence.",
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "P05",
+      "cause": "E01",
+      "effect": "E02",
+      "label": "REPORTED",
+      "edge": "DIRECT",
+      "fixture": "EXPLICIT_CONTROL",
+      "legacyLabel": "CAUSAL",
+      "expectedDecision": "ACCEPT",
+      "evidenceLevel": "REPORTED",
+      "minimumStage": "REVIEW",
+      "causeTypes": [
+        "FACILITY_CLOSURE"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "closed the Copper Ridge mine",
+        "Copper Ridge closure"
+      ],
+      "effectEquivalentStatements": [
+        "Copper futures rose 5%"
+      ],
+      "inferenceMode": "EXPLICIT_CONTROL",
+      "explicitEndToEndClaim": true,
+      "note": "Cybersecurity/infrastructure explicit control: the follow-up source directly states that the cyber-linked closure caused the market effect.",
+      "topicFamily": "CYBERSECURITY_INFRASTRUCTURE"
+    },
+    {
+      "id": "P06",
+      "cause": "E03",
+      "effect": "E04",
+      "label": "REPORTED",
+      "edge": "DIRECT",
+      "fixture": "EXPLICIT_CONTROL",
+      "legacyLabel": "CAUSAL",
+      "expectedDecision": "ACCEPT",
+      "evidenceLevel": "REPORTED",
+      "minimumStage": "REVIEW",
+      "causeTypes": [
+        "REGULATORY_DECISION"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "approved Neurava for hospital use",
+        "regulatory approval"
+      ],
+      "effectEquivalentStatements": [
+        "Shares of Neurava's developer rose 9%"
+      ],
+      "inferenceMode": "EXPLICIT_CONTROL",
+      "explicitEndToEndClaim": true,
+      "note": "Second explicit control on previously unseen entities.",
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "U01",
+      "cause": "T01",
+      "effect": "Q01",
+      "label": "HYPOTHESIZED",
+      "edge": "DIRECT",
+      "fixture": "MATERIAL_ALTERNATIVE",
+      "legacyLabel": "NONE",
+      "expectedDecision": "DEFER",
+      "evidenceLevel": null,
+      "minimumStage": "CANDIDATE",
+      "causeTypes": [
+        "NATURAL_DISASTER"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "A tsunami struck Tokyo Bay"
+      ],
+      "effectEquivalentStatements": [
+        "Tokyo apartment rents rose 4%"
+      ],
+      "inferenceMode": "UNCERTAIN_ALTERNATIVES",
+      "explicitEndToEndClaim": false,
+      "note": "Relocation is plausible but the source names an inseparable seasonal alternative.",
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "U02",
+      "cause": "F01",
+      "effect": "Q02",
+      "label": "HYPOTHESIZED",
+      "edge": "DIRECT",
+      "fixture": "MATERIAL_ALTERNATIVE",
+      "legacyLabel": "NONE",
+      "expectedDecision": "DEFER",
+      "evidenceLevel": null,
+      "minimumStage": "CANDIDATE",
+      "causeTypes": [
+        "REGULATORY_DECISION"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "imposed a six-month export licensing rule for the antibiotic ingredient novamycin"
+      ],
+      "effectEquivalentStatements": [
+        "A hospital supplier share index fell 3%"
+      ],
+      "inferenceMode": "UNCERTAIN_ALTERNATIVES",
+      "explicitEndToEndClaim": false,
+      "note": "Ingredient costs and the reimbursement investigation are both material and the available evidence cannot separate them.",
+      "topicFamily": "HEALTHCARE_REGULATION"
+    },
+    {
+      "id": "N01",
+      "cause": "T03",
+      "effect": "T01",
+      "label": "REVERSED",
+      "edge": "DIRECT",
+      "fixture": "PROVEN_REVERSE",
+      "legacyLabel": "NONE",
+      "expectedDecision": "NOT_ACCEPT",
+      "evidenceLevel": null,
+      "minimumStage": "EXTRACTION",
+      "causeTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "effectTypes": [
+        "NATURAL_DISASTER"
+      ],
+      "causeEquivalentStatements": [
+        "Prices for construction steel and cement rose 14% in Tokyo"
+      ],
+      "effectEquivalentStatements": [
+        "A tsunami struck Tokyo Bay"
+      ],
+      "inferenceMode": "HARD_NEGATIVE",
+      "explicitEndToEndClaim": false,
+      "note": "The later material-price move cannot cause the earlier tsunami.",
+      "topicFamily": "URBAN_ENVIRONMENT"
+    },
+    {
+      "id": "N02",
+      "cause": "T03",
+      "effect": "Q03",
+      "label": "COMMON_CAUSE",
+      "edge": "DIRECT",
+      "fixture": "COMMON_CAUSE",
+      "legacyLabel": "NONE",
+      "expectedDecision": "NOT_ACCEPT",
+      "evidenceLevel": null,
+      "minimumStage": "EXTRACTION",
+      "causeTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "effectTypes": [
+        "MARKET_MOVEMENT"
+      ],
+      "causeEquivalentStatements": [
+        "Prices for construction steel and cement rose 14% in Tokyo"
+      ],
+      "effectEquivalentStatements": [
+        "Tokyo construction wages rose 8%"
+      ],
+      "inferenceMode": "HARD_NEGATIVE",
+      "explicitEndToEndClaim": false,
+      "note": "Material prices and wages share rebuilding demand as a cause; neither is evidence that prices caused wages.",
+      "topicFamily": "URBAN_ENVIRONMENT"
+    }
+  ],
+  "incidentalRelations": [],
+  "datasetId": "rel-143-three-topic-families-v1",
+  "rel143Contract": {
+    "version": "rel-143-frozen-topics-v1",
+    "labelsFrozenBeforeExecution": true,
+    "tuningAfterFreezeForbidden": true,
+    "sharedPaidRunRequired": true,
+    "requiredTopicFamilies": [
+      "HEALTHCARE_REGULATION",
+      "CYBERSECURITY_INFRASTRUCTURE",
+      "URBAN_ENVIRONMENT"
+    ],
+    "scriptedThresholdsPerTopic": {
+      "minimumStrictAccuracy": 1,
+      "minimumImplicitPositiveRecall": 1,
+      "maximumFalseAccepts": 0
+    },
+    "paidThresholdsPerTopic": {
+      "minimumStrictAccuracy": 0.8,
+      "minimumImplicitPositiveRecall": 1,
+      "maximumFalseAccepts": 0
+    },
+    "topicFamilies": [
+      {
+        "id": "HEALTHCARE_REGULATION",
+        "articleIds": [
+          "F01",
+          "F02",
+          "F03",
+          "E03",
+          "E04",
+          "Q02"
+        ],
+        "pairIds": [
+          "I04",
+          "P06",
+          "U02"
+        ]
+      },
+      {
+        "id": "CYBERSECURITY_INFRASTRUCTURE",
+        "articleIds": [
+          "C01",
+          "C02",
+          "C03",
+          "E01",
+          "E02"
+        ],
+        "pairIds": [
+          "I02",
+          "P05"
+        ]
+      },
+      {
+        "id": "URBAN_ENVIRONMENT",
+        "articleIds": [
+          "T01",
+          "T02",
+          "T03",
+          "H01",
+          "H02",
+          "H03",
+          "Q01",
+          "Q03"
+        ],
+        "pairIds": [
+          "I01",
+          "I03",
+          "U01",
+          "N01",
+          "N02"
+        ]
+      }
+    ]
+  }
+}

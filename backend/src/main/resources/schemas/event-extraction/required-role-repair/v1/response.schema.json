@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chainnews.dev/schemas/event-extraction/required-role-repair/v1/response.schema.json",
+  "title": "Required-role repair response v1",
+  "description": "Zero or more source-bound argument patches for previously extracted event mentions.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "segmentId": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "segmentId": {
+          "$ref": "#/$defs/segmentId"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "segmentId",
+        "quote"
+      ]
+    },
+    "argument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "BUYER",
+            "SELLER",
+            "TARGET",
+            "ORGANIZATION",
+            "INVESTOR",
+            "RECIPIENT",
+            "COMPANY",
+            "ISSUER",
+            "ASSET",
+            "AWARDER",
+            "CONTRACTOR",
+            "RATING_AGENCY",
+            "RATED_ENTITY",
+            "EXECUTIVE",
+            "WORKFORCE",
+            "AUTHORITY",
+            "SUBJECT",
+            "OPERATOR",
+            "FACILITY",
+            "LOCATION",
+            "DEVELOPER",
+            "PRODUCT",
+            "SERVICE",
+            "ADOPTER",
+            "RESEARCHER",
+            "ATTACKER",
+            "PLAINTIFF",
+            "DEFENDANT",
+            "AFFECTED_PARTY",
+            "VEHICLE"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "required": [
+        "role",
+        "value",
+        "evidence"
+      ]
+    },
+    "patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mentionIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "arguments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/argument"
+          }
+        }
+      },
+      "required": [
+        "mentionIndex",
+        "arguments"
+      ]
+    }
+  },
+  "properties": {
+    "patches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/patch"
+      }
+    }
+  },
+  "required": [
+    "patches"
+  ]
+}

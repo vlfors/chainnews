@@ -1,0 +1,26 @@
+spring:
+  kafka:
+    consumer:
+      group-id: chainnews-stack-it
+      auto-offset-reset: earliest
+
+chainnews:
+  causality:
+    # REL-60: tests drive groups directly; live runs may set CHAINNEWS_CAUSALITY_GROUP_QUIET_PERIOD.
+    group-quiet-period: ${CHAINNEWS_CAUSALITY_GROUP_QUIET_PERIOD:PT0S}
+  events:
+    # Tests register the canonical entities they need; the production catalog would change outcomes.
+    canonical-entities:
+      enabled: false
+    # Tests call purge(now) directly; the scheduled retention must not race them.
+    inbox-retention:
+      initial-delay: PT24H
+  graph:
+    rebuild:
+      # Tests drive FinishGraphReplay directly; the scheduled monitor must not race them.
+      replay-check-delay: PT24H
+  ingestion:
+    outbox:
+      enabled: false
+      retention:
+        initial-delay: PT24H

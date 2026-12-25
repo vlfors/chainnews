@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chainnews.dev/schemas/causality/adjudication-v4/review-result.schema.json",
+  "title": "Final causal adjudication v4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["outcome", "relationType", "evidenceLevel", "direction", "directionEvidenceIds", "caseEvidenceIds", "counterEvidenceIds", "mechanismSteps", "alternatives", "temporalAssessment", "temporalEvidenceIds", "confidence", "reasonCodes", "rationale"],
+  "allOf": [
+    {
+      "if": {
+        "properties": {"outcome": {"const": "LLM_ACCEPT"}},
+        "required": ["outcome"]
+      },
+      "then": {
+        "properties": {
+          "relationType": {"enum": ["CAUSES", "CONTRIBUTES_TO"]},
+          "evidenceLevel": {"enum": ["REPORTED", "SUPPORTED"]},
+          "direction": {"const": "FORWARD"},
+          "caseEvidenceIds": {"minItems": 1},
+          "mechanismSteps": {
+            "minItems": 1,
+            "contains": {
+              "type": "object",
+              "properties": {"supportBasis": {"const": "CASE_EVIDENCE"}},
+              "required": ["supportBasis"]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {"relationType": {"type": "null"}}
+      }
+    },
+    {
+      "anyOf": [
+        {"properties": {"directionEvidenceIds": {"minItems": 1}}},
+        {"properties": {"caseEvidenceIds": {"minItems": 1}}},
+        {"properties": {"temporalEvidenceIds": {"minItems": 1}}}
+      ]
+    }
+  ],
+  "properties": {
+    "outcome": {"enum": ["LLM_ACCEPT", "LLM_REJECT", "LLM_UNRESOLVED"]},
+    "relationType": {"type": ["string", "null"], "enum": ["CAUSES", "CONTRIBUTES_TO", null]},
+    "evidenceLevel": {"enum": ["REPORTED", "SUPPORTED", "HYPOTHESIZED"]},
+    "direction": {"enum": ["FORWARD", "REVERSE", "COMMON_CAUSE", "UNRESOLVED"]},
+    "directionEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 24},
+    "caseEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 24},
+    "counterEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 24},
+    "mechanismSteps": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "supportBasis", "evidenceIds"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1, "maxLength": 300},
+          "supportBasis": {"enum": ["CASE_EVIDENCE", "BACKGROUND_KNOWLEDGE", "UNKNOWN"]},
+          "evidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 12}
+        }
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "plausibility", "evidenceIds"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1, "maxLength": 300},
+          "plausibility": {"enum": ["LOWER", "MATERIAL", "UNKNOWN"]},
+          "evidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 12}
+        }
+      }
+    },
+    "temporalAssessment": {"enum": ["COMPATIBLE", "IMPOSSIBLE", "UNRESOLVED"]},
+    "temporalEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 12},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "reasonCodes": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"type": "string", "minLength": 1}},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 400}
+  }
+}
